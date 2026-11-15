@@ -25,7 +25,11 @@ public class AdminController {
 
     @DeleteMapping("/delete/{userUuid}")
     public ResponseEntity<?> delete(@PathVariable UUID userUuid) {
-        userService.deleteUser(userUuid);
+        try {
+            userService.deleteUser(userUuid);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
         return ResponseEntity.ok().build();
     }
 

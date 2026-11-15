@@ -13,6 +13,9 @@ import com.example.springbootfilestorage.security.dao.Role;
 import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.repository.UserRepository;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
+import com.example.springbootfilestorage.service.DeleteFileService;
+import com.example.springbootfilestorage.service.FileService;
+import com.example.springbootfilestorage.service.FolderService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,16 +30,20 @@ public class UserService {
     private final ProfileDTOMapper profileDTOMapper;
     private final UserInformationDTOMappers userInformationDTOMappers;
     private final UserDTOMapper userDTOMapper;
+    private final FolderService folderService;
+    private final FileService fileService;
 
     public UserService(UserRepository userRepository, UserContext userContext, IsAdminDTOMapper isAdminDTOMapper,
                        ProfileDTOMapper profileDTOMapper, UserInformationDTOMappers userInformationDTOMappers,
-                       UserDTOMapper userDTOMapper) {
+                       UserDTOMapper userDTOMapper, FolderService folderService, FileService fileService) {
         this.userRepository = userRepository;
         this.userContext = userContext;
         this.isAdminDTOMapper = isAdminDTOMapper;
         this.profileDTOMapper = profileDTOMapper;
         this.userInformationDTOMappers = userInformationDTOMappers;
         this.userDTOMapper = userDTOMapper;
+        this.folderService = folderService;
+        this.fileService = fileService;
     }
 
     public UserInformationDTO getUserInformation() {
@@ -76,7 +83,8 @@ public class UserService {
 
     public void deleteUser(UUID userUuid) {
         User user = userRepository.findByUuid(userUuid).orElseThrow(() -> new RuntimeException("User not found"));
-        // TODO: Delete the user resources too
+        fileService.deleteHomeFilesForUser(user);
+        folderService.deleteAllFoldersOfUser(user);
         userRepository.delete(user);
     }
 

@@ -9,6 +9,7 @@ import LoadingBar from "../loading/LoadingBar";
 import {DndContext, DragOverlay, PointerSensor, useSensor, useSensors, useDroppable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
 import BreadcrumbItem from "./BreadcrumbItem.jsx";
+import {getFolderColorClass} from "../../utils/folderColors";
 
 
 const SubFolder = () => {
@@ -130,7 +131,7 @@ const SubFolder = () => {
                         <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{t('folders')}</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
                             {data.folders.map((folder) => (
-                                <Folder key={folder.uuid} uuid={folder.uuid} name={folder.name}/>
+                                <Folder key={folder.uuid} uuid={folder.uuid} name={folder.name} color={folder.color}/>
                             ))}
                         </div>
                     </>
@@ -179,7 +180,7 @@ const SubFolder = () => {
                 {draggedItem?.type === "folder" ? (
                     <div
                         className="flex items-center gap-4 p-4 bg-white border border-blue-500 rounded-2xl shadow-2xl cursor-grabbing">
-                        <FolderIcon size={24} fill="currentColor" fillOpacity={0.2}/>
+                        <FolderIcon size={24} fill="currentColor" fillOpacity={0.2} className={getFolderColorClass(draggedItem.color)}/>
                         <span className="text-sm font-semibold text-slate-700 truncate">{draggedItem.name}</span>
                     </div>
                 ) : draggedItem && <FileDragPreview {...draggedItem} cardLayout={cardLayout}/>}

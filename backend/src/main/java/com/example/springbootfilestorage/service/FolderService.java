@@ -1,8 +1,10 @@
 package com.example.springbootfilestorage.service;
 
+import com.example.springbootfilestorage.dao.Color;
 import com.example.springbootfilestorage.dao.Folder;
 import com.example.springbootfilestorage.dao.UploadedFile;
 import com.example.springbootfilestorage.dto.MoveFolderDto;
+import com.example.springbootfilestorage.dto.folder.ChangeColorDTO;
 import com.example.springbootfilestorage.dto.folder.CreateFolderDTO;
 import com.example.springbootfilestorage.dto.folder.FolderDTO;
 import com.example.springbootfilestorage.dto.folder.RenameFolderDTO;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,6 +46,7 @@ public class FolderService {
         folder.setName(createFolderDTO.folderName());
         folder.setOwner(userContext.getAuthenticatedUser());
         folder.setDeleted(false);
+        folder.setColor(null);
         if (parentUuid != null) {
             Folder parent = folderRepository.findByUuid(parentUuid).orElse(null);
             if (parent == null) throw new IllegalArgumentException("Parent folder not found");
@@ -64,11 +68,15 @@ public class FolderService {
         return folderDTOMapper.apply(folder);
     }
 
+    @Transactional
     public List<FolderDTO> getAllFolders() {
-        return folderRepository.findAllFolders(userContext.getAuthenticatedUser())
-                .stream()
-                .map(folderDTOMapper)
-                .toList();
+        Folder f = getFolderFromUser(userContext.getAuthenticatedUser());
+        if (f == null) return new ArrayList<>();
+        return List.of(folderDTOMapper.apply(f));
+    }
+
+    public Folder getFolderFromUser(User user) {
+        return folderRepository.findAllFolders(user).orElse(null);
     }
 
 
@@ -111,7 +119,7 @@ public class FolderService {
     public List<FolderSummaryDTO> findAllDeletedFolders() {
         return folderRepository.findAllDeletedFolders(userContext.getAuthenticatedUser())
                 .stream()
-                .map(f -> new FolderSummaryDTO(f.getUuid(), f.getName()))
+                .map(f -> new FolderSummaryDTO(f.getUuid(), f.getName(), f.getColor()))
                 .toList();
     }
 
@@ -145,17 +153,11 @@ public class FolderService {
         return folderDTOMapper.apply(folder);
     }
 
-    private void setDeletedRecursively(Folder folder, boolean deleted) {
-        folder.setDeleted(deleted);
-        folder.setDeletedAt(deleted ? LocalDate.now() : null);
-        folder.getFiles().forEach(f -> {
-            f.setDeleted(deleted);
-            f.setDeletedAt(deleted ? LocalDate.now() : null);
-        });
-        folder.getSubfolders().forEach(s -> setDeletedRecursively(s, deleted));
+    public void deleteAllFoldersOfUser(User user) {
+        folderRepository.findAllRootFoldersIncludingDeleted(user).forEach(this::deleteFolderPermanently);
     }
 
-    private void deleteFolderPermanently(Folder folder) {
+    public void deleteFolderPermanently(Folder folder) {
         folder.getSubfolders().forEach(this::deleteFolderPermanently);
         folder.getFiles().forEach(deleteFileService::deleteFileOnMachine);
         Folder parent = folder.getParent();
@@ -167,7 +169,35 @@ public class FolderService {
         }
     }
 
+    public void changeColor(UUID uuid, ChangeColorDTO changeColorDTO) {
+        Folder folder = setFolder(uuid);
+        String color = changeColorDTO.color();
+        if (color == null) folder.setColor(null);
+        else folder.setColor(getColor(color));
+        folderRepository.save(folder);
+    }
+
+    private Color getColor(String color) {
+        return switch (color.toLowerCase()) {
+            case "red" -> Color.RED;
+            case "green" -> Color.GREEN;
+            case "blue" -> Color.BLUE;
+            case "yellow" -> Color.YELLOW;
+            default -> throw new IllegalStateException("Unexpected value: " + color.toLowerCase());
+        };
+    }
+
+    private void setDeletedRecursively(Folder folder, boolean deleted) {
+        folder.setDeleted(deleted);
+        folder.setDeletedAt(deleted ? LocalDate.now() : null);
+        folder.getFiles().forEach(f -> {
+            f.setDeleted(deleted);
+            f.setDeletedAt(deleted ? LocalDate.now() : null);
+        });
+        folder.getSubfolders().forEach(s -> setDeletedRecursively(s, deleted));
+    }
+
     private Folder setFolder(UUID uuid) {
-        return folderRepository.findByUuid(uuid).orElse(null);
+        return folderRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("Folder not found"));
     }
 }

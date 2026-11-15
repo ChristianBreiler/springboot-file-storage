@@ -7,8 +7,9 @@ import DeleteFolderModal from "../modals/DeleteFolderModal";
 import {useDroppable} from "@dnd-kit/core";
 import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
+import {getFolderColorClass} from "../../utils/folderColors";
 
-const Folder = ({uuid, name = "New Folder"}) => {
+const Folder = ({uuid, name = "New Folder", color = null}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -21,7 +22,7 @@ const Folder = ({uuid, name = "New Folder"}) => {
 
     const {listeners, setNodeRef: setDragRef, isDragging} = useDraggable({
         id: uuid,
-        data: {type: "folder", name},
+        data: {type: "folder", name, color},
     });
 
     useEffect(() => {
@@ -69,7 +70,7 @@ const Folder = ({uuid, name = "New Folder"}) => {
                     <div className="flex items-center gap-4 min-w-0">
                         <div
                             className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200`}>
-                            <FolderIcon size={24} fill="currentColor" fillOpacity={0.2}/>
+                            <FolderIcon size={24} fill="currentColor" fillOpacity={0.2} className={getFolderColorClass(color)}/>
                         </div>
                         <div className="flex flex-col min-w-0">
               <span

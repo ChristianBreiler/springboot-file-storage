@@ -12,6 +12,8 @@ import com.example.springbootfilestorage.security.dao.Role;
 import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.repository.UserRepository;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
+import com.example.springbootfilestorage.service.FileService;
+import com.example.springbootfilestorage.service.FolderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +38,10 @@ class UserServiceTest {
     private UserRepository userRepository;
     @Mock
     private UserContext userContext;
+    @Mock
+    private FolderService folderService;
+    @Mock
+    private FileService fileService;
 
     private UserService userService;
     private User authenticatedUser;
@@ -43,7 +49,8 @@ class UserServiceTest {
     @BeforeEach
     void setUp() {
         userService = new UserService(userRepository, userContext, new IsAdminDTOMapper(),
-                new ProfileDTOMapper(), new UserInformationDTOMappers(), new UserDTOMapper());
+                new ProfileDTOMapper(), new UserInformationDTOMappers(), new UserDTOMapper(),
+                folderService, fileService);
 
         authenticatedUser = new User();
         authenticatedUser.setUuid(UUID.randomUUID());

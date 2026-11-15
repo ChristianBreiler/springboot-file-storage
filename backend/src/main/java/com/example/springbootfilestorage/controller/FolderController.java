@@ -1,5 +1,6 @@
 package com.example.springbootfilestorage.controller;
 
+import com.example.springbootfilestorage.dto.folder.ChangeColorDTO;
 import com.example.springbootfilestorage.dto.folder.CreateFolderDTO;
 import com.example.springbootfilestorage.dto.folder.FolderDTO;
 import com.example.springbootfilestorage.dto.folder.RenameFolderDTO;
@@ -52,5 +53,12 @@ public class FolderController {
     public ResponseEntity<FolderDTO> create(@RequestBody CreateFolderDTO createFolderDTO,
                                             @PathVariable(required = false) UUID folderUuid) {
         return ResponseEntity.ok(folderService.saveFolder(createFolderDTO, folderUuid));
+    }
+
+    // TODO: Finish this
+    @PostMapping("/change_color/{folderUuid}")
+    public ResponseEntity changeColor(@RequestBody ChangeColorDTO changeColorDTO, @PathVariable UUID folderUuid) {
+        folderService.changeColor(folderUuid, changeColorDTO);
+        return ResponseEntity.ok().build();
     }
 }

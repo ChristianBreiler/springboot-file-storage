@@ -30,6 +30,7 @@ public class FolderDTOMapper implements Function<Folder, FolderDTO> {
                 folder.getUuid(),
                 folder.getName(),
                 userContext.getAuthenticatedUser().getUuid(),
+                folder.getColor(),
                 // Do this so the breadcrumb order is correct and not reversed
                 folder.allParents().stream().map(this::createParentFolderDTO).collect(Collector.of(LinkedList::new,
                         LinkedList::addFirst, (a, b) -> {
@@ -51,6 +52,6 @@ public class FolderDTOMapper implements Function<Folder, FolderDTO> {
     }
 
     private FolderSummaryDTO createFolderSummaryDTO(Folder folder) {
-        return new FolderSummaryDTO(folder.getUuid(), folder.getName());
+        return new FolderSummaryDTO(folder.getUuid(), folder.getName(), folder.getColor());
     }
 }

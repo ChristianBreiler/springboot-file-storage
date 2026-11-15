@@ -67,6 +67,7 @@ const SearchResults = () => {
                                 key={folder.uuid}
                                 uuid={folder.uuid}
                                 name={folder.name}
+                                color={folder.color}
                             />
                         ))}
                     </div>

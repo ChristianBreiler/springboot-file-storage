@@ -16,6 +16,9 @@ import java.util.UUID;
 @Repository
 public interface FolderRepository extends JpaRepository<Folder, Long> {
 
+    @Query("SELECT f FROM Folder f WHERE f.parent IS NULL AND f.owner = ?1")
+    List<Folder> findAllRootFoldersIncludingDeleted(User owner);
+
     @Query("SELECT f FROM Folder f WHERE f.parent IS NULL AND f.deleted = false AND f.owner = ?1")
     List<Folder> findAllFoldersWithNoParents(User authenticatedUser);
 

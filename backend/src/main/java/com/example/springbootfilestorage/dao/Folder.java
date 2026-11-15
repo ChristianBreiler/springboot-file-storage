@@ -21,6 +21,9 @@ public class Folder extends BaseDAO {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "color")
+    private Color color;
+
     @ManyToOne
     @JoinColumn(name = "parent_id")
     @JsonBackReference

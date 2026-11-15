@@ -198,6 +198,11 @@ public class FileService {
         return metaDataDTOPMapper.apply(file);
     }
 
+    public void deleteHomeFilesForUser(User user) {
+        fileRepository.findAllFiles(user).forEach(file -> {
+            deleteFileService.delete(file);
+        });
+    }
 
     public Filetype getFileType(String fileName) {
         if (fileName == null) return null;

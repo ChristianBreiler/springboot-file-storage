@@ -1,4 +1,6 @@
 import api from "../../api/axiosConfig.js";
+import DeleteUserModal from "../modals/DeleteUserModal.jsx";
+import {useState} from "react";
 
 const User = ({
                   userUuid,
@@ -11,6 +13,8 @@ const User = ({
                   onToggle,
               }) => {
 
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
     const handleTimeOut = async () => {
         try {
             // axios throws on non-2xx responses, no need to check the status here
@@ -21,9 +25,6 @@ const User = ({
         }
     }
 
-    // Mock: deleting users is not implemented yet
-    const handleDelete = () => {
-    }
 
     return (
         <div
@@ -72,12 +73,16 @@ const User = ({
                     {enabled ? "Time Out" : "Enable"}
                 </button>
                 <button
-                    onClick={handleDelete}
+                    onClick={() => {
+                        setIsDeleteModalOpen(true);
+                    }}
                     className="inline-flex items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                 >
                     Delete
                 </button>
             </div>
+            <DeleteUserModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}
+                             username={firstname + lastname} userUuid={userUuid}/>
         </div>
     );
 };
