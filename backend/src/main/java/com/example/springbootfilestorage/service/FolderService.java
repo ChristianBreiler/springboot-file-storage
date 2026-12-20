@@ -172,8 +172,7 @@ public class FolderService {
     public void changeColor(UUID uuid, ChangeColorDTO changeColorDTO) {
         Folder folder = setFolder(uuid);
         String color = changeColorDTO.color();
-        if (color == null) folder.setColor(null);
-        else folder.setColor(getColor(color));
+        folder.setColor(color == null ? null : getColor(color));
         folderRepository.save(folder);
     }
 

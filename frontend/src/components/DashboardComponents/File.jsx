@@ -1,10 +1,11 @@
-import {FileText, FileImage, File as FileIcon, MoreVertical, Trash2, Undo2, Pencil} from "lucide-react";
+import {FileText, FileImage, File as FileIcon, MoreVertical, Trash2, Undo2, Pencil, Info} from "lucide-react";
 import {useState, useMemo, useRef, useEffect} from "react";
 import DeleteFileModal from "../modals/DeleteFileModal";
 import RestoreFileModal from "../modals/RestoreFileModal";
 import RenameFileModal from "../modals/RenameFileModal";
 import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
+import MetadataModal from "../modals/MetaDataModal.jsx";
 
 const formatSize = (bytes) => {
     if (!bytes) return "0 Bytes";
@@ -65,6 +66,7 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
     const [isRenameOpen, setIsRenameOpen] = useState(false);
+    const [isMetadataModalOpen, setIsMetadataModalOpen] = useState(false);
     const dropdownRef = useRef(null);
     const {t} = useTranslation();
 
@@ -143,6 +145,17 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
                                     <Undo2 size={14}/> Restore File
                                 </button>
                             )}
+                            <button
+                                className="flex items-center gap-2 w-full px-4 py-2.5 text-xs font-medium text-red-400 hover:bg-red-500/10"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setIsDropdownOpen(false);
+                                    setIsMetadataModalOpen(true)
+                                }}
+                            >
+                                <Info size={14}/> Metadata
+                            </button>
                         </div>
                     )}
                 </div>
@@ -154,6 +167,9 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
             {isRenameOpen && <RenameFileModal isOpen={isRenameOpen} onClose={() => setIsRenameOpen(false)}
                                               currentFileName={trimFileName(originalFilename)} fileUuid={uuid}
                                               filetype={filetype}/>}
+            {isMetadataModalOpen &&
+                <MetadataModal isOpen={isMetadataModalOpen} onClose={() => setIsMetadataModalOpen(false)
+                } fileUuid={uuid}/>}
         </>
     );
 };

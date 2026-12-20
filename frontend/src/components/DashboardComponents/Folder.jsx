@@ -70,7 +70,8 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
                     <div className="flex items-center gap-4 min-w-0">
                         <div
                             className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200`}>
-                            <FolderIcon size={24} fill="currentColor" fillOpacity={0.2} className={getFolderColorClass(color)}/>
+                            <FolderIcon size={24} fill="currentColor" fillOpacity={0.2}
+                                        className={getFolderColorClass(color)}/>
                         </div>
                         <div className="flex flex-col min-w-0">
               <span
