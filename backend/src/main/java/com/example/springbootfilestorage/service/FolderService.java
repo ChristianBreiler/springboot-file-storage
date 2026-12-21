@@ -41,6 +41,8 @@ public class FolderService {
         this.deleteFileService = deleteFileService;
     }
 
+    // -------------------------------------- public methods -------------------------------------------------
+
     public FolderDTO saveFolder(CreateFolderDTO createFolderDTO, UUID parentUuid) {
         Folder folder = new Folder();
         folder.setName(createFolderDTO.folderName());
@@ -147,7 +149,6 @@ public class FolderService {
     public FolderDTO moveFolderToFolder(MoveFolderDto moveFolderDto) {
         Folder folder = setFolder(moveFolderDto.folderUuid());
         Folder targetFolder = setFolder(moveFolderDto.targetFolderUuid());
-        if (folder == null || targetFolder == null) throw new RuntimeException("Folder not found");
         folder.setParent(targetFolder);
         folderRepository.save(folder);
         return folderDTOMapper.apply(folder);
@@ -176,12 +177,20 @@ public class FolderService {
         folderRepository.save(folder);
     }
 
+    public Color getFolderColor(UUID folderUuid) {
+        Folder folder = setFolder(folderUuid);
+        return folder.getColor();
+    }
+
+    // -------------------------------------- private methods -------------------------------------------------
+
     private Color getColor(String color) {
         return switch (color.toLowerCase()) {
             case "red" -> Color.RED;
             case "green" -> Color.GREEN;
             case "blue" -> Color.BLUE;
             case "yellow" -> Color.YELLOW;
+            case "orange" -> Color.ORANGE;
             default -> throw new IllegalStateException("Unexpected value: " + color.toLowerCase());
         };
     }

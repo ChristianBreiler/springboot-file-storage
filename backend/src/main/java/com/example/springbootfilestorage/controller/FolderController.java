@@ -57,7 +57,7 @@ public class FolderController {
 
     // TODO: Finish this
     @PostMapping("/change_color/{folderUuid}")
-    public ResponseEntity changeColor(@RequestBody ChangeColorDTO changeColorDTO, @PathVariable UUID folderUuid) {
+    public ResponseEntity<?> changeColor(@RequestBody ChangeColorDTO changeColorDTO, @PathVariable UUID folderUuid) {
         folderService.changeColor(folderUuid, changeColorDTO);
         return ResponseEntity.ok().build();
     }

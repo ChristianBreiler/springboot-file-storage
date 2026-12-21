@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {Folder as FolderIcon, MoreVertical, Pencil, Trash2, Download} from "lucide-react";
+import {Folder as FolderIcon, MoreVertical, Pencil, Trash2, Download, Palette} from "lucide-react";
 import api from "../../api/axiosConfig";
 import {useState, useEffect, useRef} from "react";
 import RenameFolderModal from "../modals/RenameFolderModal";
@@ -8,11 +8,14 @@ import {useDroppable} from "@dnd-kit/core";
 import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
 import {getFolderColorClass} from "../../utils/folderColors";
+import FolderColorModal from "../modals/FolderColorModal";
 
 const Folder = ({uuid, name = "New Folder", color = null}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isColorOpen, setIsColorOpen] = useState(false);
+    const [folderColor, setFolderColor] = useState(color);
     const menuRef = useRef(null);
     const {t} = useTranslation()
 
@@ -22,7 +25,7 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
 
     const {listeners, setNodeRef: setDragRef, isDragging} = useDraggable({
         id: uuid,
-        data: {type: "folder", name, color},
+        data: {type: "folder", name, color: folderColor},
     });
 
     useEffect(() => {
@@ -71,7 +74,7 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
                         <div
                             className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-200`}>
                             <FolderIcon size={24} fill="currentColor" fillOpacity={0.2}
-                                        className={getFolderColorClass(color)}/>
+                                        className={getFolderColorClass(folderColor)}/>
                         </div>
                         <div className="flex flex-col min-w-0">
               <span
@@ -123,6 +126,17 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
                                 <Download size={14}/>{t('exportZip')}
                             </button>
                             <button
+                                className="flex items-center gap-2 w-full px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setIsMenuOpen(false);
+                                    setIsColorOpen(true);
+                                }}
+                            >
+                                <Palette size={14}/>{t('changeColor')}
+                            </button>
+                            <button
                                 className="flex items-center gap-2 w-full px-4 py-2.5 text-xs font-medium text-red-400 hover:bg-red-500/10"
                                 onClick={(e) => {
                                     e.preventDefault();
@@ -141,6 +155,9 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
             {isRenameOpen &&
                 <RenameFolderModal isOpen={isRenameOpen} onClose={() => setIsRenameOpen(false)} currentFolderName={name}
                                    folderUuid={uuid}/>}
+            {isColorOpen &&
+                <FolderColorModal isOpen={isColorOpen} onClose={() => setIsColorOpen(false)} currentFolderName={name}
+                                  folderUuid={uuid} onColorChange={setFolderColor}/>}
             {isDeleteOpen &&
                 <DeleteFolderModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} currentFolderName={name}
                                    folderUuid={uuid}/>}

@@ -27,6 +27,14 @@ const MetadataModal = ({isOpen, onClose, fileUuid}) => {
 
     if (!isOpen) return null;
 
+    const formatSize = (bytes) => {
+        if (!bytes) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+    };
+
     return createPortal(
         <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
             <div
@@ -67,7 +75,7 @@ const MetadataModal = ({isOpen, onClose, fileUuid}) => {
                             <li className="flex justify-between gap-4 px-4 py-3 text-sm">
                                 <span className="text-slate-500">Size</span>
                                 <span className="text-slate-100 font-medium truncate text-right">
-                                    {metadata.size ?? "–"}
+                                    {metadata.size != null ? formatSize(metadata.size) : "–"}
                                 </span>
                             </li>
                             <li className="flex justify-between gap-4 px-4 py-3 text-sm">
