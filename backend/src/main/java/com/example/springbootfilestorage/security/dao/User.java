@@ -56,6 +56,10 @@ public class User extends BaseDAO implements UserDetails {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Settings settings;
 
+    // Storage quota in MB
+    @Column(name = "max_storage_space", nullable = false)
+    private double maxStorageSpace = 1000;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));

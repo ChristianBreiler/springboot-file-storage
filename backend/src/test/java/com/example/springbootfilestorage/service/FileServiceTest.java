@@ -23,6 +23,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 
 import org.mockito.ArgumentCaptor;
@@ -51,8 +54,6 @@ class FileServiceTest {
     @Mock
     private FolderRepository folderRepository;
     @Mock
-    private StoragePathBean storagePathBean;
-    @Mock
     private UserContext userContext;
 
     @TempDir
@@ -63,13 +64,13 @@ class FileServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(storagePathBean.getStorageFolderPath()).thenReturn(tempDir);
+        SystemService systemService = new SystemService(new StoragePathBean(tempDir.toString()));
 
         UploadFileDTOMapper uploadFileDTOMapper = new UploadFileDTOMapper();
         FolderDTOMapper folderDTOMapper = new FolderDTOMapper(userContext, uploadFileDTOMapper);
         MetaDataDTOPMapper metaDataDTOPMapper = new MetaDataDTOPMapper();
 
-        fileService = new FileService(fileRepository, folderService, folderRepository, storagePathBean, userContext,
+        fileService = new FileService(fileRepository, folderService, folderRepository, systemService, userContext,
                 uploadFileDTOMapper, folderDTOMapper, metaDataDTOPMapper, new DeleteFileService(fileRepository));
 
         user = new User();
@@ -98,7 +99,7 @@ class FileServiceTest {
         verify(fileRepository).save(captor.capture());
         Path storedPath = Path.of(captor.getValue().getStoragePath());
         assertThat(Files.exists(storedPath)).isTrue();
-        assertThat(storedPath.getParent()).isEqualTo(tempDir);
+        assertThat(storedPath.getParent()).isEqualTo(tempDir.resolve(user.getUuid().toString()));
     }
 
     @Test
@@ -180,9 +181,10 @@ class FileServiceTest {
     void findAll_mapsRepositoryResults() {
         UploadedFile file = sampleFile("a.pdf");
         when(userContext.getAuthenticatedUser()).thenReturn(user);
-        when(fileRepository.findAllFiles(user)).thenReturn(List.of(file));
+        Pageable pageable = PageRequest.of(0, 20);
+        when(fileRepository.findFilesPage(user, pageable)).thenReturn(new PageImpl<>(List.of(file), pageable, 1));
 
-        assertThat(fileService.findAll()).extracting("originalFilename").containsExactly("a.pdf");
+        assertThat(fileService.findAll(pageable).getContent()).extracting("originalFilename").containsExactly("a.pdf");
     }
 
     @Test

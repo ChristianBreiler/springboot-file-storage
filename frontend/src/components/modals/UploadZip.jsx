@@ -4,8 +4,10 @@ import api from "../../api/axiosConfig";
 import {useState} from "react";
 import {Trash2, X} from "lucide-react";
 import {useTranslation} from "react-i18next";
+import {MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, formatBytes} from "../../utils/uploadLimits";
 
 const isZipFile = (file) => file.name.toLowerCase().endsWith(".zip");
+const isTooBig = (file) => file.size > MAX_UPLOAD_BYTES;
 
 const UploadZip = ({isOpen, onClose}) => {
     // Id of the current folder from the url
@@ -22,13 +24,20 @@ const UploadZip = ({isOpen, onClose}) => {
     const handleFileChange = (e) => {
         const selectedFiles = Array.from(e.target.files);
         const zipFiles = selectedFiles.filter(isZipFile);
+        const tooBig = zipFiles.filter(isTooBig);
+        const accepted = zipFiles.filter((file) => !isTooBig(file));
 
-        setFiles(zipFiles);
-        setError(
-            zipFiles.length === selectedFiles.length
-                ? ""
-                : t("onlyZipFilesAllowed")
-        );
+        const errors = [];
+        if (zipFiles.length !== selectedFiles.length) errors.push(t("onlyZipFilesAllowed"));
+        if (tooBig.length > 0) {
+            errors.push(t("zipTooBig", {
+                files: tooBig.map((file) => `${file.name} (${formatBytes(file.size)})`).join(", "),
+                max: MAX_UPLOAD_MB,
+            }));
+        }
+
+        setFiles(accepted);
+        setError(errors.join(" "));
 
         e.target.value = "";
     };
@@ -36,7 +45,7 @@ const UploadZip = ({isOpen, onClose}) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (files.length === 0) return;
+        if (files.length === 0 || files.some(isTooBig)) return;
 
         setLoading(true);
         setError("");
@@ -107,6 +116,7 @@ const UploadZip = ({isOpen, onClose}) => {
                     <div className="relative">
                         <label className="block text-xs font-semibold text-slate-400 px-1 mb-2">
                             {t("selectZipFiles")}
+                            <span className="font-normal text-slate-500"> · {t("maxSizePerFile", {max: MAX_UPLOAD_MB})}</span>
                         </label>
                         <input
                             type="file"
@@ -126,6 +136,7 @@ const UploadZip = ({isOpen, onClose}) => {
                                         className="flex items-center justify-between text-xs text-blue-400 px-1 py-0.5">
                                         <span className="italic truncate mr-2">
                                             • {file.name}
+                                            <span className="not-italic text-slate-500"> ({formatBytes(file.size)})</span>
                                         </span>
                                         <button
                                             type="button"

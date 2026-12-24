@@ -14,6 +14,8 @@ import com.example.springbootfilestorage.security.repository.UserRepository;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
 import com.example.springbootfilestorage.service.FileService;
 import com.example.springbootfilestorage.service.FolderService;
+import com.example.springbootfilestorage.service.StorageService;
+import com.example.springbootfilestorage.service.SystemService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +44,10 @@ class UserServiceTest {
     private FolderService folderService;
     @Mock
     private FileService fileService;
+    @Mock
+    private StorageService storageService;
+    @Mock
+    private SystemService systemService;
 
     private UserService userService;
     private User authenticatedUser;
@@ -50,7 +56,7 @@ class UserServiceTest {
     void setUp() {
         userService = new UserService(userRepository, userContext, new IsAdminDTOMapper(),
                 new ProfileDTOMapper(), new UserInformationDTOMappers(), new UserDTOMapper(),
-                folderService, fileService);
+                folderService, fileService, storageService, systemService);
 
         authenticatedUser = new User();
         authenticatedUser.setUuid(UUID.randomUUID());
@@ -121,6 +127,17 @@ class UserServiceTest {
 
         assertThat(authenticatedUser.isEnabled() != currentEnabled).isTrue();
         verify(userRepository).save(authenticatedUser);
+    }
+
+    @Test
+    void deleteUser_removesUserAndStorageFolder() {
+        UUID uuid = authenticatedUser.getUuid();
+        when(userRepository.findByUuid(uuid)).thenReturn(Optional.of(authenticatedUser));
+
+        userService.deleteUser(uuid);
+
+        verify(userRepository).delete(authenticatedUser);
+        verify(systemService).deleteUserFolder(authenticatedUser);
     }
 
     @Test

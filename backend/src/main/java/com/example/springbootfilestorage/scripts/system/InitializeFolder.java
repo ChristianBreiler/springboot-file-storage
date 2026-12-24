@@ -1,13 +1,9 @@
 package com.example.springbootfilestorage.scripts.system;
 
+import com.example.springbootfilestorage.service.SystemService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 /**
  * The InitializeFolder class is responsible for ensuring that a required folder structure
@@ -36,28 +32,17 @@ public class InitializeFolder implements CommandLineRunner {
     @Value(value = "${spring.files.folder.custom.folder.path}")
     String customFolderPath;
 
+    private final SystemService systemService;
+
+    public InitializeFolder(SystemService systemService) {
+        this.systemService = systemService;
+    }
 
     @Override
     public void run(String... args) throws Exception {
         if (customFolderPath == null || customFolderPath.isEmpty())
-            initializeFileFolder();
+            systemService.initializeFileFolder(System.getProperty("user.home"));
         else
-            initializeCustomFileFolder();
-    }
-
-    private void initializeCustomFileFolder() {
-        Path customFolder = Paths.get(customFolderPath);
-        if (!customFolder.toFile().exists())
-            throw new IllegalArgumentException("Custom folder path does not exist: " + customFolderPath);
-        else System.out.println("Custom folder exists at: " + customFolder.toAbsolutePath());
-    }
-
-    private void initializeFileFolder() throws IOException {
-        String homeDir = System.getProperty("user.home");
-        Path storageFolder = Paths.get(homeDir, "file_storage_folder");
-        if (!storageFolder.toFile().exists()) {
-            Files.createDirectories(storageFolder);
-            System.out.println("file_storage_folder created at: " + storageFolder.toAbsolutePath());
-        } else System.out.println("file_storage_folder exists at: " + storageFolder.toAbsolutePath());
+            systemService.initializeCustomFileFolder(customFolderPath);
     }
 }

@@ -14,9 +14,10 @@ import com.example.springbootfilestorage.dto.mappers.UploadFileDTOMapper;
 import com.example.springbootfilestorage.dto.metadata.MetaDataDTO;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
-import com.example.springbootfilestorage.scripts.system.StoragePathBean;
 import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,7 +35,7 @@ public class FileService {
     private final FileRepository fileRepository;
     private final FolderService folderService;
     private final FolderRepository folderRepository;
-    private final Path UPLOAD_DIR;
+    private final SystemService systemService;
     private final UserContext userContext;
     private final UploadFileDTOMapper uploadFileDTOMapper;
     private final FolderDTOMapper folderDTOMapper;
@@ -42,12 +43,12 @@ public class FileService {
     private final DeleteFileService deleteFileService;
 
     public FileService(FileRepository fileRepository, FolderService folderService, FolderRepository folderRepository,
-                       StoragePathBean storagePathBean, UserContext userContext, UploadFileDTOMapper uploadFileDTOMapper,
+                       SystemService systemService, UserContext userContext, UploadFileDTOMapper uploadFileDTOMapper,
                        FolderDTOMapper folderDTOMapper, MetaDataDTOPMapper metaDataDTOPMapper, DeleteFileService deleteFileService) {
         this.fileRepository = fileRepository;
         this.folderService = folderService;
         this.folderRepository = folderRepository;
-        UPLOAD_DIR = storagePathBean.getStorageFolderPath();
+        this.systemService = systemService;
         this.userContext = userContext;
         this.uploadFileDTOMapper = uploadFileDTOMapper;
         this.folderDTOMapper = folderDTOMapper;
@@ -140,7 +141,6 @@ public class FileService {
     public FolderDTO moveFileToFolder(MoveFileDto moveFileDto) {
         UploadedFile file = fileRepository.findByUuid(moveFileDto.fileUuid()).orElseThrow(()
                 -> new RuntimeException("File not found"));
-        if (file == null) throw new IllegalArgumentException("File not found");
         Folder folder = moveFileDto.folderUuid() != null ? folderService.findByUuid(moveFileDto.folderUuid()) : null;
         Folder originalFolder = file.getFolder();
         file.setFolder(folder);
@@ -168,12 +168,16 @@ public class FileService {
         return uploadFileDTOMapper.apply(file);
     }
 
-    public List<UploadedFileDTO> findAll() {
+    /**
+     * Retrieves a paginated list of uploaded files for the currently authenticated user.
+     *
+     * @param pageable pagination and sorting information to apply when retrieving uploaded files
+     * @return a page of uploaded file DTOs belonging to the currently authenticated user
+     */
+    public Page<UploadedFileDTO> findAll(Pageable pageable) {
         return fileRepository
-                .findAllFiles(userContext.getAuthenticatedUser())
-                .stream()
-                .map(uploadFileDTOMapper)
-                .toList();
+                .findFilesPage(userContext.getAuthenticatedUser(), pageable)
+                .map(uploadFileDTOMapper);
     }
 
     public UploadedFileDTO findDTOByUuid(UUID uuid) {
@@ -211,9 +215,7 @@ public class FileService {
         String extension = split[split.length - 1];
         return switch (extension.toLowerCase()) {
             case "pdf" -> Filetype.PDF;
-            case "png" -> Filetype.PNG;
-            case "jpg" -> Filetype.PNG;
-            case "jpeg" -> Filetype.PNG;
+            case "png", "jpg", "jpeg" -> Filetype.PNG;
             case "mp3" -> Filetype.MP3;
             default -> null;
         };
@@ -227,7 +229,8 @@ public class FileService {
         if (filetype == null) return;
 
         String storedName = generateUniqueFileName(name);
-        Path filePath = UPLOAD_DIR.resolve(storedName);
+        User user = userContext.getAuthenticatedUser();
+        Path filePath = systemService.userFolder(user).resolve(storedName);
         try {
             Files.write(filePath, content);
         } catch (IOException e) {
@@ -237,7 +240,7 @@ public class FileService {
         uploadedFile.setOriginalFilename(name);
         uploadedFile.setStoredName(storedName);
         uploadedFile.setSize((long) content.length);
-        uploadedFile.setOwner(userContext.getAuthenticatedUser());
+        uploadedFile.setOwner(user);
         uploadedFile.setStoragePath(filePath.toString());
         uploadedFile.setFiletype(filetype);
         uploadedFile.setDeleted(false);
@@ -290,7 +293,7 @@ public class FileService {
         }
 
         String storedName = generateUniqueFileName(originalName);
-        Path filePath = UPLOAD_DIR.resolve(storedName);
+        Path filePath = systemService.userFolder(user).resolve(storedName);
 
         try {
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);

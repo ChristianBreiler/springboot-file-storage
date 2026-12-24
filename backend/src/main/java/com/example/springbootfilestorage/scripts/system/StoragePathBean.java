@@ -12,17 +12,14 @@ import java.nio.file.Paths;
 @Component
 public class StoragePathBean {
 
-    @Value(value = "${spring.files.folder.custom.folder.path}")
-    String customFolderPath;
-
     private final Path storageFolder;
 
-    public StoragePathBean() {
+    public StoragePathBean(@Value("${spring.files.folder.custom.folder.path}") String customFolderPath) {
         if (customFolderPath == null || customFolderPath.isEmpty()) {
             String homeDir = System.getProperty("user.home");
             this.storageFolder = Paths.get(homeDir, "file_storage_folder");
         } else {
-            this.storageFolder = Paths.get(customFolderPath)    ;
+            this.storageFolder = Paths.get(customFolderPath);
         }
     }
 

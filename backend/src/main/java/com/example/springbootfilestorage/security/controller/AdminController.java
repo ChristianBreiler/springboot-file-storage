@@ -8,6 +8,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller that exposes administrative user-management operations under the
+ * {@code /admin} request path.
+ * Operations that can fail because of invalid input or missing users return a
+ * bad request response containing the error message. Successful operations return
+ * the appropriate HTTP response status without exposing internal service details.
+ *
+ * @see UserService
+ * @see UserDTO
+ */
+
 @RequestMapping("/admin")
 @RestController
 public class AdminController {
@@ -36,6 +47,20 @@ public class AdminController {
     @PostMapping("/toggle_timeout/{userUuid}")
     public ResponseEntity<Void> toggleTimeout(@PathVariable UUID userUuid) {
         userService.toggleTimeout(userUuid);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/update_storage/{userUuid}")
+    public ResponseEntity<?> updateStorage(
+            @PathVariable UUID userUuid,
+            @RequestParam double newStorage) {
+        assert newStorage > 0 : "New storage allocation must be positive";
+        assert newStorage >= 1000 : "New storage allocation must be at least 1000 MB";
+        try {
+            userService.updateStorage(userUuid, newStorage);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
         return ResponseEntity.noContent().build();
     }
 }

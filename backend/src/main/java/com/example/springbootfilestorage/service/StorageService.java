@@ -7,6 +7,7 @@ import com.example.springbootfilestorage.dto.storage.StorageDetailDTO;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.repository.StorageRepository;
+import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
 import org.springframework.stereotype.Service;
 
@@ -34,14 +35,14 @@ public class StorageService {
     }
 
     public StorageDTO getStorage() {
-        double usedSpace = usedSpaceInMB();
-        double totalSpaceGB = 100.0;
+        double usedSpace = usedSpaceInMB(setUser());
+        double totalSpaceGB = userContext.getAuthenticatedUser().getMaxStorageSpace();
 
         return new StorageDTO(usedSpace, totalSpaceGB);
     }
 
     public StorageDetailDTO getStorageDetails() {
-        double usedSpace = usedSpaceInMB();
+        double usedSpace = usedSpaceInMB(setUser());
         // In MB
         double totalSpace = 1000;
         int numberOfFiles = fileRepository.numberOfFiles();
@@ -56,12 +57,16 @@ public class StorageService {
         );
     }
 
-    private FileSizeDTO createFileSizeDTO(UploadedFile file) {
-        return new FileSizeDTO(file.getOriginalFilename(), convertToMB(file.getSize()));
+    public double usedSpaceInMB(User user) {
+        return convertToMB(storageRepository.usedSpace(user));
     }
 
-    private double usedSpaceInMB() {
-        return convertToMB(storageRepository.usedSpace(userContext.getAuthenticatedUser()));
+    private User setUser() {
+        return userContext.getAuthenticatedUser();
+    }
+
+    private FileSizeDTO createFileSizeDTO(UploadedFile file) {
+        return new FileSizeDTO(file.getOriginalFilename(), convertToMB(file.getSize()));
     }
 
     private double convertToMB(Long bytes) {

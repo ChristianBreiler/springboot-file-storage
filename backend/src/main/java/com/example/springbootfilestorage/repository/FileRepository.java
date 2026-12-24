@@ -2,6 +2,8 @@ package com.example.springbootfilestorage.repository;
 
 import com.example.springbootfilestorage.dao.UploadedFile;
 import com.example.springbootfilestorage.security.dao.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -51,6 +53,9 @@ public interface FileRepository extends JpaRepository<UploadedFile, Long> {
 
     @Query("SELECT f FROM UploadedFile f WHERE f.owner = ?1 AND f.deleted = false")
     List<UploadedFile> findAllFiles(User authenticatedUser);
+
+    @Query("SELECT f FROM UploadedFile f WHERE f.owner = ?1 AND f.deleted = false")
+    Page<UploadedFile> findFilesPage(User user, Pageable pageable);
 
     @Query("SELECT f FROM UploadedFile f WHERE f.uuid = ?1")
     Optional<UploadedFile> findByUuid(UUID uuid);

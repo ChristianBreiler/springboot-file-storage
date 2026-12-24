@@ -13,9 +13,10 @@ import com.example.springbootfilestorage.security.dao.Role;
 import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.repository.UserRepository;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
-import com.example.springbootfilestorage.service.DeleteFileService;
 import com.example.springbootfilestorage.service.FileService;
 import com.example.springbootfilestorage.service.FolderService;
+import com.example.springbootfilestorage.service.StorageService;
+import com.example.springbootfilestorage.service.SystemService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,10 +33,13 @@ public class UserService {
     private final UserDTOMapper userDTOMapper;
     private final FolderService folderService;
     private final FileService fileService;
+    private final StorageService storageService;
+    private final SystemService systemService;
 
     public UserService(UserRepository userRepository, UserContext userContext, IsAdminDTOMapper isAdminDTOMapper,
                        ProfileDTOMapper profileDTOMapper, UserInformationDTOMappers userInformationDTOMappers,
-                       UserDTOMapper userDTOMapper, FolderService folderService, FileService fileService) {
+                       UserDTOMapper userDTOMapper, FolderService folderService, FileService fileService, StorageService storageService,
+                       SystemService systemService) {
         this.userRepository = userRepository;
         this.userContext = userContext;
         this.isAdminDTOMapper = isAdminDTOMapper;
@@ -44,6 +48,8 @@ public class UserService {
         this.userDTOMapper = userDTOMapper;
         this.folderService = folderService;
         this.fileService = fileService;
+        this.storageService = storageService;
+        this.systemService = systemService;
     }
 
     public UserInformationDTO getUserInformation() {
@@ -86,9 +92,19 @@ public class UserService {
         fileService.deleteHomeFilesForUser(user);
         folderService.deleteAllFoldersOfUser(user);
         userRepository.delete(user);
+        systemService.deleteUserFolder(user);
     }
 
     public boolean tokenValid(String token) {
         return true;
+    }
+
+    public void updateStorage(UUID userUuid, double newStorage) {
+        User user = userRepository.findByUuid(userUuid).orElseThrow(() -> new RuntimeException("User not found"));
+        if (newStorage < storageService.usedSpaceInMB(user)) {
+            throw new IllegalArgumentException("New storage space cannot be less than the used space.");
+        }
+        user.setMaxStorageSpace(newStorage);
+        userRepository.save(user);
     }
 }

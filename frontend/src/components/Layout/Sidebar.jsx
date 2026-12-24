@@ -20,7 +20,7 @@ const Sidebar = () => {
 
     return (
         <aside
-            className={`h-screen bg-slate-950 flex flex-col border-r border-slate-800 transition-all duration-300 ${isExpanded ? "w-64" : "w-20"}`}>
+            className={`h-screen shrink-0 bg-slate-950 flex flex-col border-r border-slate-800 transition-all duration-300 ${isExpanded ? "w-64" : "w-20"}`}>
             <div className={`h-16 flex items-center px-6 gap-3 ${!isExpanded && "justify-center px-0"}`}>
                 <Link to="/" className={navLinkClass("/")}>
                     <div className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-white">
@@ -30,7 +30,7 @@ const Sidebar = () => {
                         <span className="text-white font-semibold tracking-tight truncate">File Storage</span>}
                 </Link>
             </div>
-            <nav className="flex-1 px-4 py-6 space-y-1">
+            <nav className="flex-1 min-h-0 overflow-y-auto px-4 py-6 space-y-1">
                 {isExpanded && (
                     <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">
                         {t('mainMenu')}

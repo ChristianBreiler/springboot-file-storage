@@ -48,13 +48,14 @@ class StorageServiceTest {
     }
 
     @Test
-    void getStorage_convertsUsedBytesToMB() {
+    void getStorage_convertsUsedBytesToMB_andReturnsUserQuota() {
+        user.setMaxStorageSpace(2500);
         when(storageRepository.usedSpace(user)).thenReturn(5 * ONE_MB / 2);
 
         StorageDTO result = storageService.getStorage();
 
         assertThat(result.getUsedSpace()).isEqualTo(2.5);
-        assertThat(result.getTotalSpace()).isEqualTo(100.0);
+        assertThat(result.getTotalSpace()).isEqualTo(2500.0);
     }
 
     @Test

@@ -7,6 +7,9 @@ import com.example.springbootfilestorage.dto.file.UploadedFileDTO;
 import com.example.springbootfilestorage.service.FileService;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,8 +33,9 @@ public class FileController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<UploadedFileDTO>> index() {
-        return ResponseEntity.ok(fileService.findAll());
+    public PagedModel<UploadedFileDTO> index(
+            @PageableDefault(size = 20, sort = {"originalFilename", "uuid"}) Pageable pageable) {
+        return new PagedModel<>(fileService.findAll(pageable));
     }
 
     @GetMapping("/{uuid}")
