@@ -1,0 +1,30 @@
+services: 
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+  backend:
+    build: ./backend
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/file_storage?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SECURITY_JWT_SECRET_KEY: ${JWT_SECRET}
+      SPRING_FILES_FOLDER_CUSTOM_FOLDER_PATH: /data/files
+    volumes:
+      - file_storage_folder:/data/files
+  db:
+    image: mariadb:latest
+    container_name: mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: file_storage
+    volumes:
+      - mariadb_data:/var/lib/mysql
+volumes:
+  mariadb_data:
+  file_storage_folder:

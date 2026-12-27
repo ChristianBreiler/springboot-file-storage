@@ -29,11 +29,12 @@ This is a web application to upload files and manage them in a file system with 
 * **Node.js** (v18 or higher)
 * **JDK 21**
 * **MariaDB/MySQL** server running
+* **Docker** (optional, to run everything in containers)
 
 # Frontend 
 
 ## 1. Backend url configuration
-Go to 'src/api/axiosConfig' and enter the URL of your backend under 'baseURL: "http://localhost:8080"' (replace localhost with your URL).
+Open `frontend/.env` and set `VITE_BACKEND_URL` to the URL of your backend, e.g. `VITE_BACKEND_URL=http://localhost:8080`.
 
 Run 'npm install' in your terminal to install required dependencies. Afterward, run 'npm run dev' to start the application, which should then start on 'localhost:5173.'
 
@@ -55,10 +56,44 @@ Default location:
 ## 3. Frontend url configuration
 Enter the URL of your frontend under 'app.frontend.url'
 
+# Unit Tests
+The backend has unit tests for the services, security services, DTO mappers and scheduled jobs. They are located in `backend/src/test/java`.
+
+Run the commands from the `backend` folder:
+
+```bash
+# Unit tests only, no database needed
+./mvnw test '-Dtest=!SpringbootFileStorageApplicationTests'
+
+# All tests, needs a running database
+./mvnw test
+
+# A single test class
+./mvnw test -Dtest=FileServiceTest
+```
+
+`SpringbootFileStorageApplicationTests` starts the whole Spring application, so it needs a running MariaDB and a configured `application.properties`. All other tests use mocks.
+
+# Docker
+Create a `.env` file in the project root:
+
+```
+DB_PASSWORD=your_password
+JWT_SECRET=your_base64_key
+```
+
+Start the frontend, backend and database with:
+
+```bash
+docker compose up --build
+```
+
+The app is then available on `http://localhost:5173`.
+
 # Deployment
 * Start database
 * Configure backend (application.properties)
 * Run the backend (./mvnw spring-boot:run or run it through your IDE).
-* Configure frontend (axiosConfig)
+* Configure frontend (`VITE_BACKEND_URL` in `frontend/.env`)
 * Run the frontend (npm install + npm run dev).
 

@@ -1,4 +1,8 @@
-FROM ubuntu:latest
-LABEL authors="Christian Breiler"
+FROM maven:3.9-eclipse-temurin-21
 
-ENTRYPOINT ["top", "-b"]
+WORKDIR /backend
+COPY . .
+RUN mvn clean package -DskipTests
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "java -jar target/*.jar"]
