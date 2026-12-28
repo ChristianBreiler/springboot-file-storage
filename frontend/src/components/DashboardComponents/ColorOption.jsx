@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import api from "../../api/axiosConfig.js";
+import {useTranslation} from "react-i18next";
 import {getFolderColorClass} from "../../utils/folderColors";
 
 const ColorOption = ({folderUuid, onChange}) => {
@@ -7,6 +8,7 @@ const ColorOption = ({folderUuid, onChange}) => {
     const [colorOptions, setColorOptions] = useState([]);
     const [folderColor, setFolderColor] = useState(null);
     const [saving, setSaving] = useState(false);
+    const {t} = useTranslation();
 
     useEffect(() => {
         const controller = new AbortController();
@@ -55,15 +57,15 @@ const ColorOption = ({folderUuid, onChange}) => {
     };
 
     return (
-        <div role="radiogroup" aria-label="Folder color" style={{display: "flex", gap: 16, justifyContent: "center"}}>
+        <div role="radiogroup" aria-label={t('folderColor')} style={{display: "flex", gap: 16, justifyContent: "center"}}>
             {colorOptions.map((opt) => (
                 <button
                     key={opt.value}
                     type="button"
                     role="radio"
                     aria-checked={folderColor === opt.value}
-                    aria-label={opt.value.toLowerCase()}
-                    title={opt.value}
+                    aria-label={t(`colors.${opt.value}`)}
+                    title={t(`colors.${opt.value}`)}
                     disabled={saving}
                     onClick={() => handleSelect(opt.value)}
                     className={getFolderColorClass(opt.value)}

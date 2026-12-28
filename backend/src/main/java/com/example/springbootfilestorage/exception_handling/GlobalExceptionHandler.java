@@ -1,6 +1,7 @@
 package com.example.springbootfilestorage.exception_handling;
 
 import com.example.springbootfilestorage.exception_handling.exceptions.LoginException;
+import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.exception_handling.exceptions.SignUpException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> loginUpException(LoginException e) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(e.getMessage());
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<String> handleResourceNotFoundException(ResourceNotFoundException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
                 .body(e.getMessage());
     }
 

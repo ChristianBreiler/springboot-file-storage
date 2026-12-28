@@ -28,12 +28,12 @@ const DeletedFiles = () => {
   }, []);
 
   useEffect(() => {
-    document.title = `File Storage App - Deleted Files`
-  }, []);
+    document.title = `File Storage App - ${t('deletedFiles')}`
+  }, [t]);
 
 
-  if (loading) return <div className="p-8 text-slate-500 font-medium animate-pulse">Loading storage...</div>;
-  if (!data) return <div className="p-8 text-red-500">Error while loading deleted Folders</div>;
+  if (loading) return <div className="p-8 text-slate-500 font-medium animate-pulse">{t('loading')}</div>;
+  if (!data) return <div className="p-8 text-red-500">{t('loadDeletedFilesError')}</div>;
 
   const filesToRender = Array.isArray(data) ? data : (data?.files || []);
 
@@ -58,7 +58,7 @@ const DeletedFiles = () => {
         </>
       ) : (
         <div className="text-center py-20 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-          <p className="text-slate-400 font-medium">No deleted files found</p>
+          <p className="text-slate-400 font-medium">{t('noDeletedFiles')}</p>
         </div>
       )}
     </div>

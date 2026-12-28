@@ -50,12 +50,12 @@ const EditProfile = () => {
         setErrorMsg("");
 
         if (!formData.firstname.trim() || !formData.lastname.trim()) {
-            setErrorMsg(t('namesRequired') || "Names cannot be empty");
+            setErrorMsg(t('namesRequired'));
             return;
         }
 
         if (!isEmailAddressValid(formData.email)) {
-            setErrorMsg(t('enterValidEmail') || "Please enter a valid email address");
+            setErrorMsg(t('enterValidEmail'));
             return;
         }
 
@@ -98,7 +98,7 @@ const EditProfile = () => {
                             <div className="relative group">
                                 <img
                                     src={`https://ui-avatars.com/api/?name=${formData?.firstname}+${formData?.lastname}&background=random&size=128`}
-                                    alt="Profile"
+                                    alt={t('profile')}
                                     className="w-32 h-32 rounded-xl border-2 border-white shadow-xl object-cover bg-gray-200"
                                 />
                             </div>
@@ -144,7 +144,7 @@ const EditProfile = () => {
                         )}
                         {status && (
                             <div className={`p-4 rounded-2xl text-sm font-semibold border ${status === 'success' ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
-                                {status === 'success' ? "Changes saved successfully!" : "Something went wrong. Please try again."}
+                                {status === 'success' ? t('settingsChangesSavedSuccessfully') : t('settingsChangesNotSaved')}
                             </div>
                         )}
                         <div className="flex flex-col gap-3 pt-4">
@@ -153,7 +153,7 @@ const EditProfile = () => {
                                 disabled={submitting}
                                 className="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold shadow-lg hover:bg-gray-800 transition-all active:scale-[0.98] disabled:opacity-50"
                             >
-                                {submitting ? "Updating..." : t('saveChanges')}
+                                {submitting ? t('updating') : t('saveChanges')}
                             </button>
                             <button
                                 type="button"

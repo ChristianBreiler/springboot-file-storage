@@ -37,8 +37,7 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
     @Query("SELECT COUNT(f) FROM Folder f")
     int numberOfFolders();
 
-    @Query("SELECT f FROM Folder f WHERE f.uuid = ?1")
-    Optional<Folder> findByUuid(UUID uuid);
+    Optional<Folder> findByUuidAndOwner(UUID uuid, User owner);
 
     @Query("SELECT f FROM Folder f WHERE f.owner = ?1")
     Optional<Folder> findAllFolders(User user);
@@ -52,6 +51,8 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
                 AND (p IS NULL OR p.deleted = false)
             """)
     List<Folder> findAllDeletedFolders(User user);
+
+    Optional<Folder> findByUuidAndOwnerAndDeletedFalse(UUID uuid, User owner);
 
     List<Folder> findAllByDeletedTrueAndDeletedAtBefore(LocalDate threshold);
 }

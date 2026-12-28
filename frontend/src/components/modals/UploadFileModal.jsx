@@ -62,7 +62,7 @@ const UploadFileModal = ({isOpen, onClose}) => {
                 err.response?.data?.message ||
                 err.response?.data ||
                 err.message ||
-                "Upload failed";
+                t("uploadFailed");
 
             setError(errorMessage);
         } finally {
@@ -106,7 +106,7 @@ const UploadFileModal = ({isOpen, onClose}) => {
                     )}
                     <div className="relative">
                         <label className="block text-xs font-semibold text-slate-400 px-1 mb-2">
-                            {t("selectFiles") || "Select Files"}
+                            {t("selectFiles")}
                         </label>
                         <input
                             type="file"
@@ -151,16 +151,16 @@ const UploadFileModal = ({isOpen, onClose}) => {
 
                     <div className="space-y-2">
                         <label className="block text-xs font-semibold text-slate-400 px-1">
-                            {t("folderName") || "Folder Name (Optional)"}
+                            {t("folderNameOptional")}
                         </label>
                         <input
                             type="text"
                             value={folderName}
                             onChange={(e) => setFolderName(e.target.value)}
-                            placeholder={t("enterFolderName") || "Enter target folder name..."}
+                            placeholder={t("enterFolderName")}
                             className="w-full rounded-2xl bg-slate-800 px-4 py-3 text-sm text-white placeholder-slate-500 border border-transparent focus:border-blue-600 focus:outline-none transition-colors"
                         />
-                        <p>Place the uploaded Files into a newly created folder</p>
+                        <p>{t("uploadIntoNewFolderInfo")}</p>
                     </div>
 
 
@@ -178,7 +178,7 @@ const UploadFileModal = ({isOpen, onClose}) => {
                             disabled={loading || files.length === 0}
                             className="rounded-2xl bg-blue-600 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500 active:scale-95 disabled:opacity-50"
                         >
-                            {loading ? "Uploading..." : t("uploadFile")}
+                            {loading ? t("uploading") : t("uploadFile")}
                         </button>
                     </div>
                 </form>

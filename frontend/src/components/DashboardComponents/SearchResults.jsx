@@ -17,8 +17,8 @@ const SearchResults = () => {
     const { t } = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - Search Results: ${searchTerm}` 
-    }, []);
+        document.title = `File Storage App - ${t('searchResults')}: ${searchTerm}` 
+    }, [searchTerm, t]);
 
     useEffect(() => {
         const fetchSearchResults = async () => {

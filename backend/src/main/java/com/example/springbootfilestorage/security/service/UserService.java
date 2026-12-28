@@ -95,10 +95,6 @@ public class UserService {
         systemService.deleteUserFolder(user);
     }
 
-    public boolean tokenValid(String token) {
-        return true;
-    }
-
     public void updateStorage(UUID userUuid, double newStorage) {
         User user = userRepository.findByUuid(userUuid).orElseThrow(() -> new RuntimeException("User not found"));
         if (newStorage < storageService.usedSpaceInMB(user)) {

@@ -30,7 +30,7 @@ const SearchBar = () => {
             <input
                 type="text"
                 className="block w-full pl-10 pr-12 py-2.5 bg-slate-100 border border-transparent rounded-xl text-sm placeholder-slate-500 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
-                placeholder={t('search') || "Search for files or folders..."}
+                placeholder={t('search')}
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
             />
@@ -43,7 +43,7 @@ const SearchBar = () => {
                     <X size={16} />
                 </button>
             )}
-            <button type="submit" className="hidden">Search</button>
+            <button type="submit" className="hidden">{t('searchButton')}</button>
         </form>
     );
 };

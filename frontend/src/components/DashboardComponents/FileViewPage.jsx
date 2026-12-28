@@ -2,12 +2,14 @@ import { useEffect, useState, useRef } from "react";
 import api from "../../api/axiosConfig";
 import LoadingBar from "../loading/LoadingBar";
 import { X, FileText, Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const FileViewPage = ({ uuid, filename, onClose }) => {
     const [blobUrl, setBlobUrl] = useState(null);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
     const iframeRef = useRef(null);
+    const { t } = useTranslation();
 
     useEffect(() => {
         if (!uuid) return;
@@ -69,7 +71,7 @@ const FileViewPage = ({ uuid, filename, onClose }) => {
                         </div>
                         <div>
                             <h3 className="font-semibold text-slate-800 leading-none">{filename}</h3>
-                            <p className="text-[11px] text-slate-400 mt-1 uppercase font-bold tracking-wider">Document Viewer</p>
+                            <p className="text-[11px] text-slate-400 mt-1 uppercase font-bold tracking-wider">{t('documentViewer')}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -79,7 +81,7 @@ const FileViewPage = ({ uuid, filename, onClose }) => {
                             className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-bold rounded-xl transition-all shadow-md active:scale-95"
                         >
                             <Download size={18} />
-                            {downloading ? "Downloading..." : "Download"}
+                            {downloading ? t('downloading') : t('download')}
                         </button>
                         <button
                             onClick={onClose}
@@ -92,14 +94,14 @@ const FileViewPage = ({ uuid, filename, onClose }) => {
                     {loading ? (
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                             <LoadingBar />
-                            <span className="text-sm font-medium text-slate-500 animate-pulse">Preparing your document...</span>
+                            <span className="text-sm font-medium text-slate-500 animate-pulse">{t('preparingDocument')}</span>
                         </div>
                     ) : (
                         <iframe
                             ref={iframeRef}
                             src={blobUrl}
                             className="w-full h-full border-none"
-                            title="File Preview"
+                            title={t('filePreview')}
                         />
                     )}
                 </div>

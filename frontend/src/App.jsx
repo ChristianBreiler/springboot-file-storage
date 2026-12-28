@@ -18,8 +18,6 @@ import Register from "./components/auth/Register";
 import AuthLayout from "./components/auth/AuthLayout";
 import AdminRoute from "./components/auth/AdminRoute";
 import AdminPanel from "./components/DashboardComponents/AdminPanel";
-import { useTranslation } from "react-i18next";
-import i18n from "./utils/i18n";
 
 const router = createBrowserRouter([
   {
@@ -65,9 +63,6 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  const language = localStorage.getItem("language") || "en"
-  i18n.changeLanguage(language)
-
   return (
     <AuthProvider>
       <RouterProvider router={router} />

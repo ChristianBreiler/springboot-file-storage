@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { useTranslation } from "react-i18next";
 
 // Define this outside the main function to prohibit rendering issues
 const isTokenExpired = (token) => {
@@ -18,9 +19,10 @@ const isTokenExpired = (token) => {
 
 const ProtectedRoute = () => {
   const { token, loading } = useAuth();
+  const { t } = useTranslation();
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div>{t('loading')}</div>;
   }
 
   if (!token || isTokenExpired(token)) {

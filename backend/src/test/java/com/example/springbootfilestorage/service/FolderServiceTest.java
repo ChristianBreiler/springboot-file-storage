@@ -7,6 +7,7 @@ import com.example.springbootfilestorage.dto.folder.FolderDTO;
 import com.example.springbootfilestorage.dto.folder.RenameFolderDTO;
 import com.example.springbootfilestorage.dto.mappers.FolderDTOMapper;
 import com.example.springbootfilestorage.dto.mappers.UploadFileDTOMapper;
+import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.security.dao.User;
@@ -50,6 +51,7 @@ class FolderServiceTest {
 
         user = new User();
         user.setUuid(UUID.randomUUID());
+        lenient().when(userContext.getAuthenticatedUser()).thenReturn(user);
     }
 
     @Test
@@ -73,7 +75,7 @@ class FolderServiceTest {
         parent.setSubfolders(new ArrayList<>());
 
         when(userContext.getAuthenticatedUser()).thenReturn(user);
-        when(folderRepository.findByUuid(parentUuid)).thenReturn(Optional.of(parent));
+        when(folderRepository.findByUuidAndOwner(parentUuid, user)).thenReturn(Optional.of(parent));
         when(folderRepository.save(any(Folder.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         FolderDTO result = folderService.saveFolder(new CreateFolderDTO("Sub"), parentUuid);
@@ -86,10 +88,10 @@ class FolderServiceTest {
     void saveFolder_parentNotFound_throws() {
         UUID parentUuid = UUID.randomUUID();
         when(userContext.getAuthenticatedUser()).thenReturn(user);
-        when(folderRepository.findByUuid(parentUuid)).thenReturn(Optional.empty());
+        when(folderRepository.findByUuidAndOwner(parentUuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> folderService.saveFolder(new CreateFolderDTO("Sub"), parentUuid))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Parent folder not found");
     }
 
@@ -102,7 +104,7 @@ class FolderServiceTest {
         parent.setSubfolders(fiveSubfolders);
 
         when(userContext.getAuthenticatedUser()).thenReturn(user);
-        when(folderRepository.findByUuid(parentUuid)).thenReturn(Optional.of(parent));
+        when(folderRepository.findByUuidAndOwner(parentUuid, user)).thenReturn(Optional.of(parent));
 
         assertThatThrownBy(() -> folderService.saveFolder(new CreateFolderDTO("Sub"), parentUuid))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -116,7 +118,7 @@ class FolderServiceTest {
         Folder folder = new Folder();
         folder.setUuid(uuid);
         folder.setName("Old");
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
         when(userContext.getAuthenticatedUser()).thenReturn(user);
 
         FolderDTO result = folderService.renameFolder(uuid, new RenameFolderDTO("New"));
@@ -129,7 +131,7 @@ class FolderServiceTest {
     @Test
     void renameFolder_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> folderService.renameFolder(uuid, new RenameFolderDTO("New")))
                 .isInstanceOf(RuntimeException.class)
@@ -147,7 +149,7 @@ class FolderServiceTest {
         UploadedFile file = new UploadedFile();
         folder.setSubfolders(new ArrayList<>(List.of(subfolder)));
         folder.setFiles(new ArrayList<>(List.of(file)));
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         folderService.deleteFolder(uuid);
 
@@ -172,7 +174,7 @@ class FolderServiceTest {
         file.setDeleted(true);
         folder.setSubfolders(new ArrayList<>(List.of(subfolder)));
         folder.setFiles(new ArrayList<>(List.of(file)));
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         folderService.restoreFolder(uuid);
 
@@ -194,7 +196,7 @@ class FolderServiceTest {
         UploadedFile file = new UploadedFile();
         folder.setSubfolders(new ArrayList<>(List.of(subfolder)));
         folder.setFiles(new ArrayList<>(List.of(file)));
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         folderService.deleteFolderPermanently(uuid);
 
@@ -211,7 +213,7 @@ class FolderServiceTest {
         folder.setUuid(uuid);
         folder.setParent(parent);
         parent.setSubfolders(new ArrayList<>(List.of(folder)));
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         folderService.deleteFolderPermanently(uuid);
 
@@ -222,7 +224,7 @@ class FolderServiceTest {
     @Test
     void deleteFolder_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> folderService.deleteFolder(uuid))
                 .isInstanceOf(RuntimeException.class)
@@ -270,7 +272,7 @@ class FolderServiceTest {
         UUID uuid = UUID.randomUUID();
         Folder folder = new Folder();
         folder.setUuid(uuid);
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         assertThat(folderService.findByUuid(uuid)).isSameAs(folder);
     }
@@ -278,7 +280,7 @@ class FolderServiceTest {
     @Test
     void findByUuid_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> folderService.findByUuid(uuid)).isInstanceOf(RuntimeException.class);
     }
@@ -290,7 +292,7 @@ class FolderServiceTest {
         folder.setUuid(uuid);
         folder.setName("Documents");
         when(userContext.getAuthenticatedUser()).thenReturn(user);
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.of(folder));
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(folder));
 
         FolderDTO result = folderService.findByDTOUuid(uuid);
 
@@ -301,7 +303,7 @@ class FolderServiceTest {
     @Test
     void findByDTOUuid_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(folderRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(folderRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> folderService.findByDTOUuid(uuid))
                 .isInstanceOf(RuntimeException.class)

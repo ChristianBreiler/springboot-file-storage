@@ -10,8 +10,8 @@ const DeletedFolders = () => {
     const {t} = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - Deleted Folders`;
-    }, []);
+        document.title = `File Storage App - ${t('deletedFolders')}`;
+    }, [t]);
 
     useEffect(() => {
         const fetchDeletedFolders = async () => {
@@ -34,7 +34,7 @@ const DeletedFolders = () => {
     };
 
     if (loading) return <LoadingBar/>;
-    if (!folders) return <div className="p-8 text-red-500">Error while loading deleted folders</div>;
+    if (!folders) return <div className="p-8 text-red-500">{t('loadDeletedFoldersError')}</div>;
 
     return (
         <div className="p-6">

@@ -62,9 +62,9 @@ const Login = () => {
     } catch (err) {
       let message;
       if (err.response) {
-        message = "Invalid email or password";
+        message = t('invalidCredentials');
       } else {
-        message = "Could not reach the server";
+        message = t('serverUnreachable');
       }
       setError(message);
     } finally {
@@ -139,7 +139,7 @@ const Login = () => {
               : "bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98]"
             }`}
         >
-          {isLoading ? "Signing in..." : t('signIn')}
+          {isLoading ? t('signingIn') : t('signIn')}
         </button>
       </form>
       {canRegister && (

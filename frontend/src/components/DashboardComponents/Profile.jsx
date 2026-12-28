@@ -8,7 +8,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [profileImgUrl, setProfileImgUrl] = useState(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -18,7 +18,7 @@ const Profile = () => {
         setData(response.data);
       } catch (err) {
         console.error("Profile fetch error:", err);
-        setError(err.response?.status === 403 ? "Access Denied" : "Failed to load profile");
+        setError(err.response?.status === 403 ? 'accessDenied' : 'loadProfileError');
       } finally {
         setLoading(false);
       }
@@ -27,8 +27,8 @@ const Profile = () => {
   }, []);
 
   useEffect(() => {
-    document.title = "File Storage App - Profile"
-  }, []);
+    document.title = `File Storage App - ${t('profile')}`
+  }, [t]);
 
   useEffect(() => {
     console.log("fmkakfamf")
@@ -72,7 +72,7 @@ const Profile = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen text-gray-500 text-lg font-medium">
-        <div className="animate-pulse">Loading profile...</div>
+        <div className="animate-pulse">{t('loadingProfile')}</div>
       </div>
     );
   }
@@ -84,13 +84,13 @@ const Profile = () => {
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl font-bold">!</span>
           </div>
-          <h2 className="text-gray-900 font-bold text-xl">Authentication Error</h2>
-          <p className="text-gray-500 mt-2">{error}</p>
+          <h2 className="text-gray-900 font-bold text-xl">{t('authenticationError')}</h2>
+          <p className="text-gray-500 mt-2">{t(error)}</p>
           <button
             onClick={() => window.location.reload()}
             className="mt-6 w-full py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all"
           >
-            Try Again
+            {t('tryAgain')}
           </button>
         </div>
       </div>
@@ -105,7 +105,7 @@ const Profile = () => {
           <div className="relative -top-16 md:-top-12 shrink-0">
             <img
               src={`https://ui-avatars.com/api/?name=${data?.firstname}+${data?.lastname}&background=random&size=128`}
-              alt="Profile"
+              alt={t('profile')}
               className="w-full h-full rounded-xl border-2 border-white shadow-xl object-cover bg-gray-200"
             />
           </div>
@@ -115,7 +115,7 @@ const Profile = () => {
             </h1>
             <div className="flex items-center justify-center md:justify-start gap-2 mt-2">
               <span className="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-wider rounded-full border border-blue-100">
-                {data?.role || "User"}
+                {t(`roles.${data?.role || 'USER'}`)}
               </span>
             </div>
           </div>
@@ -132,7 +132,7 @@ const Profile = () => {
               {t('profileCreatedAt')}
             </label>
             <p className="text-gray-800 font-semibold text-lg">
-              {formatDate(data?.createdAt, t.language)}
+              {formatDate(data?.createdAt, i18n.language)}
             </p>
           </div>
         </div>

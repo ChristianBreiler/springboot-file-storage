@@ -1,6 +1,7 @@
 package com.example.springbootfilestorage.security.config;
 
 import com.example.springbootfilestorage.security.service.JwtService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,7 +59,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             final String jwt = authHeader.substring(7);
-            final String username = jwtService.extractUsername(jwt);
+            final String username;
+            try {
+                username = jwtService.extractUsername(jwt);
+            } catch (JwtException | IllegalArgumentException e) {
+                // Expired or invalid token: continue as not logged in
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);

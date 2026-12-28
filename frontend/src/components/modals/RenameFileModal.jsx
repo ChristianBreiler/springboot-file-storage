@@ -49,7 +49,7 @@ const RenameFileModal = ({ isOpen, onClose, currentFileName, fileUuid, filetype 
                         <input
                             type="text"
                             autoFocus
-                            placeholder="Folder Name"
+                            placeholder={t('fileName')}
                             className="w-full rounded-2xl border-none bg-slate-800 px-5 py-4 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                             value={newFileName}
                             onChange={(e) => setNewFileName(e.target.value)}

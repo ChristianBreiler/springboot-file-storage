@@ -4,7 +4,6 @@ import com.example.springbootfilestorage.dao.Folder;
 import com.example.springbootfilestorage.dao.UploadedFile;
 import com.example.springbootfilestorage.dto.folder.CreateFolderDTO;
 import com.example.springbootfilestorage.dto.folder.FolderDTO;
-import com.example.springbootfilestorage.repository.FolderRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -17,21 +16,18 @@ import java.util.stream.Collectors;
 @Service
 public class ZipService {
 
-    private final FolderRepository folderRepository;
     private final FolderService folderService;
     private final FileService fileService;
 
-    public ZipService(FolderRepository folderRepository, FolderService folderService, FileService fileService) {
-        this.folderRepository = folderRepository;
+    public ZipService(FolderService folderService, FileService fileService) {
         this.folderService = folderService;
         this.fileService = fileService;
     }
 
     public Map<String, byte[]> folderContentForZip(UUID uuid) {
-        Folder folder = folderRepository.findByUuid(uuid).orElse(null);
-        if (folder == null) return Map.of();
-
-        return fileContentForFolder(folder);
+        return folderService.findOwnFolder(uuid)
+                .map(this::fileContentForFolder)
+                .orElse(Map.of());
     }
 
     public void addContentFromZip(List<String> folderNames, Map<String, byte[]> fileMap, UUID partentUuid) {

@@ -15,8 +15,8 @@ const Settings = () => {
     const {t} = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - Settings`
-    }, []);
+        document.title = `File Storage App - ${t('settings')}`
+    }, [t]);
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -123,7 +123,7 @@ const Settings = () => {
                         disabled={loading}
                         className="flex items-center gap-2 px-8 py-3 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50"
                     >
-                        {loading ? "Saving..." : <><Save size={18}/>{t('saveChanges')}</>}
+                        {loading ? t('saving') : <><Save size={18}/>{t('saveChanges')}</>}
                     </button>
                 </div>
             </form>

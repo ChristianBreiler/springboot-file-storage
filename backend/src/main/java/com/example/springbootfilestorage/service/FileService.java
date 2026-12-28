@@ -12,6 +12,7 @@ import com.example.springbootfilestorage.dto.mappers.FolderDTOMapper;
 import com.example.springbootfilestorage.dto.mappers.MetaDataDTOPMapper;
 import com.example.springbootfilestorage.dto.mappers.UploadFileDTOMapper;
 import com.example.springbootfilestorage.dto.metadata.MetaDataDTO;
+import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.security.dao.User;
@@ -75,7 +76,7 @@ public class FileService {
     }
 
     public boolean deleteFile(UUID uuid) {
-        UploadedFile file = fileRepository.findByUuid(uuid).orElse(null);
+        UploadedFile file = findByUuid(uuid);
         if (file == null) return false;
 
         file.setDeleted(true);
@@ -90,7 +91,7 @@ public class FileService {
     }
 
     public UploadedFileDTO restoreFile(UUID uuid) {
-        UploadedFile file = fileRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("File not found"));
+        UploadedFile file = getByUuid(uuid);
 
         file.setDeleted(false);
         file.setDeletedAt(null);
@@ -99,7 +100,7 @@ public class FileService {
     }
 
     public boolean deleteFilePermanently(UUID uuid) {
-        UploadedFile file = fileRepository.findByUuid(uuid).orElse(null);
+        UploadedFile file = findByUuid(uuid);
         return file != null && deleteFileService.delete(file);
     }
 
@@ -139,8 +140,7 @@ public class FileService {
     }
 
     public FolderDTO moveFileToFolder(MoveFileDto moveFileDto) {
-        UploadedFile file = fileRepository.findByUuid(moveFileDto.fileUuid()).orElseThrow(()
-                -> new RuntimeException("File not found"));
+        UploadedFile file = getByUuid(moveFileDto.fileUuid());
         Folder folder = moveFileDto.folderUuid() != null ? folderService.findByUuid(moveFileDto.folderUuid()) : null;
         Folder originalFolder = file.getFolder();
         file.setFolder(folder);
@@ -162,7 +162,7 @@ public class FileService {
     }
 
     public UploadedFileDTO renameFile(UUID uuid, RenameFileDTO renameFileDTO) {
-        UploadedFile file = fileRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("File not found:"));
+        UploadedFile file = getByUuid(uuid);
         file.setOriginalFilename(renameFileDTO.newFileName() + '.' + renameFileDTO.fileType().toLowerCase());
         fileRepository.save(file);
         return uploadFileDTOMapper.apply(file);
@@ -185,7 +185,12 @@ public class FileService {
     }
 
     public UploadedFile findByUuid(UUID uuid) {
-        return fileRepository.findByUuid(uuid).orElse(null);
+        return fileRepository.findByUuidAndOwner(uuid, userContext.getAuthenticatedUser()).orElse(null);
+    }
+
+    private UploadedFile getByUuid(UUID uuid) {
+        return fileRepository.findByUuidAndOwner(uuid, userContext.getAuthenticatedUser())
+                .orElseThrow(() -> new ResourceNotFoundException("File not found"));
     }
 
     public int deleteAllDeletedFiles() {
@@ -197,8 +202,8 @@ public class FileService {
     }
 
     public MetaDataDTO getMetaData(UUID uuid) {
-        UploadedFile file = fileRepository.findByUuid(uuid).orElse(null);
-        if (file == null) throw new IllegalArgumentException("File not found");
+        UploadedFile file = findByUuid(uuid);
+        if (file == null) throw new ResourceNotFoundException("File not found");
         return metaDataDTOPMapper.apply(file);
     }
 
@@ -223,7 +228,10 @@ public class FileService {
 
     public void saveFileFromBytes(String name, byte[] content, UUID folderUuid) {
         // Just quietly return here
-        if (name.isEmpty() || content.length == 0 || fileExists(name, folderUuid)) return;
+        if (name.isEmpty() || content.length == 0) return;
+
+        Folder folder = folderUuid != null ? folderService.findByUuid(folderUuid) : null;
+        if (fileExists(name, folderUuid)) return;
 
         Filetype filetype = getFileType(name);
         if (filetype == null) return;
@@ -245,11 +253,7 @@ public class FileService {
         uploadedFile.setFiletype(filetype);
         uploadedFile.setDeleted(false);
 
-        if (folderUuid != null) {
-            uploadedFile.setFolder(folderService.findByUuid(folderUuid));
-        } else if (folderUuid != null) {
-            uploadedFile.setFolder(folderService.findByUuid(folderUuid));
-        }
+        uploadedFile.setFolder(folder);
         fileRepository.save(uploadedFile);
     }
 
@@ -262,17 +266,17 @@ public class FileService {
     }
 
     private Folder resolveTargetFolder(String folderName, UUID folderUuid, User user) {
+        // Look the folder up before anything is stored, so uploads into folders of others are rejected early
+        Folder parent = folderUuid != null ? folderService.findByUuid(folderUuid) : null;
         if (folderName == null || folderName.trim().isEmpty()) {
-            return null;
+            return parent;
         }
 
         Folder folder = new Folder();
         folder.setName(folderName.trim());
         folder.setOwner(user);
 
-        if (folderUuid != null) {
-            folder.setParent(folderService.findByUuid(folderUuid));
-        }
+        folder.setParent(parent);
 
         return folderRepository.save(folder);
     }
@@ -310,11 +314,7 @@ public class FileService {
         uploadedFile.setFiletype(filetype);
         uploadedFile.setDeleted(false);
 
-        if (folder != null) {
-            uploadedFile.setFolder(folder);
-        } else if (folderUuid != null) {
-            uploadedFile.setFolder(folderService.findByUuid(folderUuid));
-        }
+        uploadedFile.setFolder(folder);
 
         return fileRepository.save(uploadedFile);
     }

@@ -10,7 +10,7 @@ import {useTranslation} from "react-i18next";
 import {getFolderColorClass} from "../../utils/folderColors";
 import FolderColorModal from "../modals/FolderColorModal";
 
-const Folder = ({uuid, name = "New Folder", color = null}) => {
+const Folder = ({uuid, name: folderName, color = null}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -18,6 +18,7 @@ const Folder = ({uuid, name = "New Folder", color = null}) => {
     const [folderColor, setFolderColor] = useState(color);
     const menuRef = useRef(null);
     const {t} = useTranslation()
+    const name = folderName ?? t('newFolder');
 
     const {setNodeRef, isOver} = useDroppable({
         id: uuid,

@@ -75,7 +75,7 @@ const UploadZip = ({isOpen, onClose}) => {
                 data?.message ||
                 data?.error ||
                 err.message ||
-                "Upload failed";
+                t("uploadFailed");
 
             setError(errorMessage);
         } finally {

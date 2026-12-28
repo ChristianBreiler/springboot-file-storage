@@ -60,7 +60,7 @@ const Register = () => {
     setError("");
 
     if (!isEmailAddressValid(email)) {
-      setError(t('enterValidPassword'));
+      setError(t('enterValidEmail'));
       return;
     }
     if (!isPasswordValid(password)) {
@@ -68,7 +68,7 @@ const Register = () => {
       return;
     }
     if (!isPasswordRepeated()) {
-      setError(t('repeatPassword'));
+      setError(t('passwordsDoNotMatch'));
       return;
     }
 
@@ -89,7 +89,7 @@ const Register = () => {
         }));
       }
     } catch (err) {
-      const message = err.response?.data?.message || "Registration failed. Try again.";
+      const message = err.response?.data?.message || t('registrationFailed');
       setError(message);
     } finally {
       setIsLoading(false);
@@ -202,7 +202,7 @@ const Register = () => {
           className={`w-full py-3 rounded-lg font-semibold text-white transition-all shadow-md 
               ${isLoading ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98]'}`}
         >
-          {isLoading ? "Creating account..." : t('signIn')}
+          {isLoading ? t('creatingAccount') : t('createAccount')}
         </button>
       </form>
       <p className="text-center text-sm text-gray-600 mt-6">

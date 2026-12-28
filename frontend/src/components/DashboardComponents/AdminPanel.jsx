@@ -34,7 +34,7 @@ const AdminPanel = () => {
                     onClick={fetchUsers}
                     className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                 >
-                    Refresh
+                    {t('refresh')}
                 </button>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

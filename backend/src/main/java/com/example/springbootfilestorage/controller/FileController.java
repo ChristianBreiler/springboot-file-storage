@@ -80,6 +80,7 @@ public class FileController {
     @GetMapping("/show_image/{uuid}")
     public ResponseEntity<Resource> showFileImage(@PathVariable UUID uuid) {
         UploadedFile file = fileService.findByUuid(uuid);
+        if (file == null) return ResponseEntity.notFound().build();
         try {
             Path path = Paths.get(file.getStoragePath());
             UrlResource resource = new UrlResource(path.toUri());

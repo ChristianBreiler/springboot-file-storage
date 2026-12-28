@@ -67,7 +67,7 @@ const RestoreFileModal = ({ isOpen, onClose, uuid, originalFilename }) => {
                         disabled={loading}
                         className="rounded-2xl bg-green-600 px-8 py-3 text-sm font-bold text-white hover:bg-green-500 active:scale-95 transition-all shadow-lg shadow-green-600/20 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                        {loading ? "Restoring..." : t('restore')}
+                        {loading ? t('restoring') : t('restore')}
                     </button>
                 </div>
             </div>

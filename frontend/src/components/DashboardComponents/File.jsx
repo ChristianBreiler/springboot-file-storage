@@ -131,7 +131,7 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
                                         setIsRenameOpen(true);
                                     }}
                                 >
-                                    <Pencil size={14}/> Rename
+                                    <Pencil size={14}/> {t('rename')}
                                 </button>
                             )}
                             {isDeleted && (
@@ -142,7 +142,7 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
                                     }}
                                     className="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 transition-colors"
                                 >
-                                    <Undo2 size={14}/> Restore File
+                                    <Undo2 size={14}/> {t('restoreFile')}
                                 </button>
                             )}
                             <button
@@ -154,7 +154,7 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
                                     setIsMetadataModalOpen(true)
                                 }}
                             >
-                                <Info size={14}/> Metadata
+                                <Info size={14}/> {t('metadata')}
                             </button>
                         </div>
                     )}

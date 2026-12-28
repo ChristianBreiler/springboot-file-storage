@@ -2,9 +2,11 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api/axiosConfig";
 import { X, Trash2, AlertTriangle, Loader2 } from "lucide-react";
+import {Trans, useTranslation} from "react-i18next";
 
 const DeleteFileModal = ({ isOpen, onClose, originalFilename, fileUuid, isDeleted }) => {
     const [loading, setLoading] = useState(false);
+    const {t} = useTranslation();
 
     if (!isOpen) return null;
 
@@ -43,16 +45,23 @@ const DeleteFileModal = ({ isOpen, onClose, originalFilename, fileUuid, isDelete
                 </div>
                 <div className="space-y-4 mb-8">
                     <h2 className="text-2xl font-bold text-white tracking-tight">
-                        {isDeleted ? "Delete Permanently" : "Move to Trash"}
+                        {isDeleted ? t('deletePermanently') : t('moveToTrash')}
                     </h2>
                     <p className="text-slate-400 leading-relaxed">
-                        Are you sure you want to delete <span className="text-slate-100 font-medium italic">"{originalFilename}"</span>?
+                        <Trans
+                            i18nKey="deleteConfirmation"
+                            values={{name: originalFilename}}
+                            components={{name: <span className="text-slate-100 font-medium italic"/>}}
+                            // Escaped so that a "<" in the name is not parsed as markup
+                            tOptions={{interpolation: {escapeValue: true}}}
+                            shouldUnescape
+                        />
                     </p>
                     {isDeleted && (
                         <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl">
                             <AlertTriangle className="text-amber-500 shrink-0" size={18} />
                             <p className="text-sm text-amber-200/80 font-medium">
-                                This action cannot be undone.
+                                {t('cannotBeUndone')}
                             </p>
                         </div>
                     )}
@@ -64,7 +73,7 @@ const DeleteFileModal = ({ isOpen, onClose, originalFilename, fileUuid, isDelete
                         disabled={loading}
                         className="flex-1 px-6 py-3.5 text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800 rounded-2xl transition-all disabled:opacity-50"
                     >
-                        Cancel
+                        {t('cancel')}
                     </button>
                     <button
                         onClick={handleDelete}
@@ -78,10 +87,10 @@ const DeleteFileModal = ({ isOpen, onClose, originalFilename, fileUuid, isDelete
                         {loading ? (
                             <>
                                 <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>Processing</span>
+                                <span>{t('processing')}</span>
                             </>
                         ) : (
-                            isDeleted ? "Delete Forever" : "Move to Trash"
+                            isDeleted ? t('deletePermanently') : t('moveToTrash')
                         )}
                     </button>
                 </div>

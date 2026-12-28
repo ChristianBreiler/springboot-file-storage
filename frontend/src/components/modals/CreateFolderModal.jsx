@@ -52,7 +52,7 @@ const CreateFolderModal = ({ isOpen, onClose }) => {
                         <input
                             type="text"
                             autoFocus
-                            placeholder="Folder Name"
+                            placeholder={t('folderName')}
                             className="w-full rounded-2xl border-none bg-slate-800 px-5 py-4 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                             value={folderName}
                             onChange={(e) => setFolderName(e.target.value)}

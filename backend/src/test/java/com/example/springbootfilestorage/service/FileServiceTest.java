@@ -12,6 +12,7 @@ import com.example.springbootfilestorage.dto.mappers.FolderDTOMapper;
 import com.example.springbootfilestorage.dto.mappers.MetaDataDTOPMapper;
 import com.example.springbootfilestorage.dto.mappers.UploadFileDTOMapper;
 import com.example.springbootfilestorage.dto.metadata.MetaDataDTO;
+import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.scripts.system.StoragePathBean;
@@ -75,6 +76,7 @@ class FileServiceTest {
 
         user = new User();
         user.setUuid(UUID.randomUUID());
+        lenient().when(userContext.getAuthenticatedUser()).thenReturn(user);
     }
 
     // ---- saveFile ----
@@ -203,7 +205,7 @@ class FileServiceTest {
     void deleteFile_found_marksDeletedAndReturnsTrue() {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("a.pdf");
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         boolean result = fileService.deleteFile(uuid);
 
@@ -216,7 +218,7 @@ class FileServiceTest {
     @Test
     void deleteFile_notFound_returnsFalse() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThat(fileService.deleteFile(uuid)).isFalse();
         verify(fileRepository, never()).save(any());
@@ -226,7 +228,7 @@ class FileServiceTest {
     void deleteFile_saveFails_returnsFalse() {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("a.pdf");
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
         when(fileRepository.save(file)).thenThrow(new RuntimeException("db error"));
 
         assertThat(fileService.deleteFile(uuid)).isFalse();
@@ -239,7 +241,7 @@ class FileServiceTest {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("a.pdf");
         file.setDeleted(true);
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         UploadedFileDTO result = fileService.restoreFile(uuid);
 
@@ -252,7 +254,7 @@ class FileServiceTest {
     @Test
     void restoreFile_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> fileService.restoreFile(uuid)).isInstanceOf(RuntimeException.class);
     }
@@ -262,7 +264,7 @@ class FileServiceTest {
     @Test
     void deleteFilePermanently_notFound_returnsFalse() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThat(fileService.deleteFilePermanently(uuid)).isFalse();
         verify(fileRepository, never()).delete(any());
@@ -275,7 +277,7 @@ class FileServiceTest {
         Files.writeString(onDisk, "content");
         UploadedFile file = sampleFile("real.pdf");
         file.setStoragePath(onDisk.toString());
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         assertThat(fileService.deleteFilePermanently(uuid)).isTrue();
         assertThat(Files.exists(onDisk)).isFalse();
@@ -287,7 +289,7 @@ class FileServiceTest {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("ghost.pdf");
         file.setStoragePath(tempDir.resolve("ghost.pdf").toString());
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         assertThat(fileService.deleteFilePermanently(uuid)).isFalse();
         verify(fileRepository, never()).delete(any());
@@ -316,7 +318,7 @@ class FileServiceTest {
     @Test
     void moveFileToFolder_fileNotFound_throws() {
         UUID fileUuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(fileUuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(fileUuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> fileService.moveFileToFolder(new MoveFileDto(fileUuid, UUID.randomUUID())))
                 .isInstanceOf(RuntimeException.class)
@@ -339,7 +341,7 @@ class FileServiceTest {
         UploadedFile file = sampleFile("a.pdf");
         file.setFolder(originalFolder);
 
-        when(fileRepository.findByUuid(fileUuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(fileUuid, user)).thenReturn(Optional.of(file));
         when(folderService.findByUuid(targetFolderUuid)).thenReturn(targetFolder);
         when(userContext.getAuthenticatedUser()).thenReturn(user);
 
@@ -366,7 +368,7 @@ class FileServiceTest {
         rootFolder.setUuid(UUID.randomUUID());
         rootFolder.setName("RootFolder");
 
-        when(fileRepository.findByUuid(fileUuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(fileUuid, user)).thenReturn(Optional.of(file));
         when(folderService.findByUuid(targetFolderUuid)).thenReturn(targetFolder);
         when(userContext.getAuthenticatedUser()).thenReturn(user);
         when(folderRepository.findAllFoldersWithNoParents(user)).thenReturn(List.of(rootFolder));
@@ -384,7 +386,7 @@ class FileServiceTest {
     void renameFile_found_updatesFilenameAndExtension() {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("old.pdf");
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         UploadedFileDTO result = fileService.renameFile(uuid, new RenameFileDTO("report", "PDF"));
 
@@ -396,7 +398,7 @@ class FileServiceTest {
     @Test
     void renameFile_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> fileService.renameFile(uuid, new RenameFileDTO("report", "PDF")))
                 .isInstanceOf(RuntimeException.class);
@@ -407,7 +409,7 @@ class FileServiceTest {
     @Test
     void findByUuid_notFound_returnsNull() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThat(fileService.findByUuid(uuid)).isNull();
     }
@@ -415,7 +417,7 @@ class FileServiceTest {
     @Test
     void findDTOByUuid_notFound_returnsNull() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThat(fileService.findDTOByUuid(uuid)).isNull();
     }
@@ -435,8 +437,8 @@ class FileServiceTest {
 
         when(userContext.getAuthenticatedUser()).thenReturn(user);
         when(fileRepository.findAllDeletedFiles(user)).thenReturn(List.of(existingOnDisk, missingOnDisk));
-        when(fileRepository.findByUuid(existingOnDisk.getUuid())).thenReturn(Optional.of(existingOnDisk));
-        when(fileRepository.findByUuid(missingOnDisk.getUuid())).thenReturn(Optional.of(missingOnDisk));
+        when(fileRepository.findByUuidAndOwner(existingOnDisk.getUuid(), user)).thenReturn(Optional.of(existingOnDisk));
+        when(fileRepository.findByUuidAndOwner(missingOnDisk.getUuid(), user)).thenReturn(Optional.of(missingOnDisk));
 
         int deletedCount = fileService.deleteAllDeletedFiles();
 
@@ -451,7 +453,7 @@ class FileServiceTest {
     void getMetaData_found_returnsMappedMetaData() {
         UUID uuid = UUID.randomUUID();
         UploadedFile file = sampleFile("a.pdf");
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.of(file));
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.of(file));
 
         MetaDataDTO result = fileService.getMetaData(uuid);
 
@@ -462,10 +464,10 @@ class FileServiceTest {
     @Test
     void getMetaData_notFound_throws() {
         UUID uuid = UUID.randomUUID();
-        when(fileRepository.findByUuid(uuid)).thenReturn(Optional.empty());
+        when(fileRepository.findByUuidAndOwner(uuid, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> fileService.getMetaData(uuid))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("File not found");
     }
 
@@ -517,5 +519,20 @@ class FileServiceTest {
         file.setFiletype(Filetype.PDF);
         file.setDeleted(false);
         return file;
+    }
+
+    @Test
+    void saveFile_intoFolderOfOtherUser_storesNothing() throws IOException {
+        UUID folderUuid = UUID.randomUUID();
+        when(folderService.findByUuid(folderUuid)).thenThrow(new ResourceNotFoundException("Folder not found"));
+        CreateFileDTO dto = new CreateFileDTO(
+                List.of(new MockMultipartFile("files", "a.pdf", null, new byte[]{1})), null);
+
+        assertThatThrownBy(() -> fileService.saveFile(dto, folderUuid)).isInstanceOf(ResourceNotFoundException.class);
+
+        verify(fileRepository, never()).save(any());
+        try (var paths = Files.walk(tempDir)) {
+            assertThat(paths.filter(Files::isRegularFile)).isEmpty();
+        }
     }
 }

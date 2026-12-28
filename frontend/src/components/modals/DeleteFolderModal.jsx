@@ -77,7 +77,7 @@ const DeleteFolderModal = ({isOpen, onClose, currentFolderName, folderUuid, isDe
                     onClick={handleDelete}
                     disabled={loading}
                     className="rounded-2xl bg-red-600 px-8 py-3 text-sm font-bold text-white hover:bg-red-500 active:scale-95 transition-all shadow-lg shadow-red-600/20 disabled:opacity-30 disabled:cursor-not-allowed">
-                    {loading ? "Processing..." : (isDeleted ? t('deletePermanently') : t('moveToTrash'))}
+                    {loading ? t('processing') : (isDeleted ? t('deletePermanently') : t('moveToTrash'))}
                 </button>
             </div>
         </div>

@@ -1,6 +1,7 @@
 import api from "../../api/axiosConfig.js";
 import DeleteUserModal from "../modals/DeleteUserModal.jsx";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 const User = ({
                   userUuid,
@@ -14,6 +15,7 @@ const User = ({
               }) => {
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const {t} = useTranslation();
 
     const handleTimeOut = async () => {
         try {
@@ -43,13 +45,13 @@ const User = ({
                             : "bg-red-100 text-red-700"
                     }`}
                 >
-          {enabled ? "Enabled" : "Disabled"}
+          {enabled ? t('enabled') : t('disabled')}
         </span>
             </div>
             <div className="space-y-3 border-t border-gray-100 pt-4">
                 <div>
                     <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                        Email
+                        {t('emailAddress')}
                     </p>
                     <p className="mt-1 break-words text-sm text-gray-700">
                         {emailaddress}
@@ -58,10 +60,10 @@ const User = ({
 
                 <div>
                     <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                        Role
+                        {t('role')}
                     </p>
                     <p className="mt-1 text-sm font-medium text-gray-700">
-                        {role}
+                        {t(`roles.${role}`)}
                     </p>
                 </div>
             </div>
@@ -70,7 +72,7 @@ const User = ({
                     onClick={handleTimeOut}
                     className="inline-flex flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
-                    {enabled ? "Time Out" : "Enable"}
+                    {enabled ? t('timeOutUser') : t('enableUser')}
                 </button>
                 <button
                     onClick={() => {
@@ -78,7 +80,7 @@ const User = ({
                     }}
                     className="inline-flex items-center justify-center rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                 >
-                    Delete
+                    {t('delete')}
                 </button>
             </div>
             <DeleteUserModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}

@@ -10,6 +10,7 @@ import com.example.springbootfilestorage.dto.folder.FolderDTO;
 import com.example.springbootfilestorage.dto.folder.RenameFolderDTO;
 import com.example.springbootfilestorage.dto.mappers.FolderDTOMapper;
 import com.example.springbootfilestorage.dto.summary.FolderSummaryDTO;
+import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.security.dao.User;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -50,8 +52,8 @@ public class FolderService {
         folder.setDeleted(false);
         folder.setColor(null);
         if (parentUuid != null) {
-            Folder parent = folderRepository.findByUuid(parentUuid).orElse(null);
-            if (parent == null) throw new IllegalArgumentException("Parent folder not found");
+            Folder parent = folderRepository.findByUuidAndOwner(parentUuid, folder.getOwner())
+                    .orElseThrow(() -> new ResourceNotFoundException("Parent folder not found"));
             folder.setParent(parent);
             if (parent.getSubfolders().size() >= MAX_PARENT_FOLDERS)
                 throw new IllegalArgumentException("Maximum number of subfolders reached");
@@ -62,7 +64,7 @@ public class FolderService {
     }
 
     public FolderDTO renameFolder(UUID uuid, RenameFolderDTO renameFolderDTO) {
-        Folder folder = folderRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("Folder not found"));
+        Folder folder = findByUuid(uuid);
 
         folder.setName(renameFolderDTO.newFolderName());
         folderRepository.save(folder);
@@ -83,7 +85,7 @@ public class FolderService {
 
 
     public void deleteFolder(UUID uuid) {
-        Folder folder = setFolder(uuid);
+        Folder folder = findByUuid(uuid);
         if (folder == null) throw new RuntimeException("Folder to be deleted not found");
         setDeletedRecursively(folder, true);
         folderRepository.save(folder);
@@ -110,12 +112,17 @@ public class FolderService {
 
 
     public Folder findByUuid(UUID uuid) {
-        return folderRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("Folder not found"));
+        return folderRepository.findByUuidAndOwner(uuid, userContext.getAuthenticatedUser())
+                .orElseThrow(() -> new ResourceNotFoundException("Folder not found"));
+    }
+
+    // Only finds folders that belong to the current user and are not in the trash
+    public Optional<Folder> findOwnFolder(UUID uuid) {
+        return folderRepository.findByUuidAndOwnerAndDeletedFalse(uuid, userContext.getAuthenticatedUser());
     }
 
     public FolderDTO findByDTOUuid(UUID uuid) {
-        return folderDTOMapper.apply(folderRepository.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Folder not found")));
+        return folderDTOMapper.apply(findByUuid(uuid));
     }
 
     public List<FolderSummaryDTO> findAllDeletedFolders() {
@@ -126,7 +133,7 @@ public class FolderService {
     }
 
     public void restoreFolder(UUID uuid) {
-        Folder folder = setFolder(uuid);
+        Folder folder = findByUuid(uuid);
         if (folder == null) throw new RuntimeException("Folder to be restored not found");
         setDeletedRecursively(folder, false);
         folderRepository.save(folder);
@@ -134,7 +141,7 @@ public class FolderService {
 
     @Transactional
     public void deleteFolderPermanently(UUID uuid) {
-        Folder folder = setFolder(uuid);
+        Folder folder = findByUuid(uuid);
         if (folder == null) return;
         deleteFolderPermanently(folder);
     }
@@ -147,8 +154,8 @@ public class FolderService {
     }
 
     public FolderDTO moveFolderToFolder(MoveFolderDto moveFolderDto) {
-        Folder folder = setFolder(moveFolderDto.folderUuid());
-        Folder targetFolder = setFolder(moveFolderDto.targetFolderUuid());
+        Folder folder = findByUuid(moveFolderDto.folderUuid());
+        Folder targetFolder = findByUuid(moveFolderDto.targetFolderUuid());
         folder.setParent(targetFolder);
         folderRepository.save(folder);
         return folderDTOMapper.apply(folder);
@@ -171,14 +178,14 @@ public class FolderService {
     }
 
     public void changeColor(UUID uuid, ChangeColorDTO changeColorDTO) {
-        Folder folder = setFolder(uuid);
+        Folder folder = findByUuid(uuid);
         String color = changeColorDTO.color();
         folder.setColor(color == null ? null : getColor(color));
         folderRepository.save(folder);
     }
 
     public Color getFolderColor(UUID folderUuid) {
-        Folder folder = setFolder(folderUuid);
+        Folder folder = findByUuid(folderUuid);
         return folder.getColor();
     }
 
@@ -203,9 +210,5 @@ public class FolderService {
             f.setDeletedAt(deleted ? LocalDate.now() : null);
         });
         folder.getSubfolders().forEach(s -> setDeletedRecursively(s, deleted));
-    }
-
-    private Folder setFolder(UUID uuid) {
-        return folderRepository.findByUuid(uuid).orElseThrow(() -> new RuntimeException("Folder not found"));
     }
 }

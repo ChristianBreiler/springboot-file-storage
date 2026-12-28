@@ -29,8 +29,8 @@ const SubFolder = () => {
 
     useEffect(() => {
         if (data?.name) document.title = `File Storage App - ${data.name}`;
-        else document.title = `File Storage App - Home`
-    }, [data?.name]);
+        else document.title = `File Storage App - ${t('home')}`
+    }, [data?.name, t]);
 
     useEffect(() => {
         const fetchFolderData = async () => {
@@ -86,7 +86,7 @@ const SubFolder = () => {
     }
 
     if (loading) return <LoadingBar/>;
-    if (!data) return <div className="p-8 text-red-500">Folder not found.</div>;
+    if (!data) return <div className="p-8 text-red-500">{t('folderNotFound')}</div>;
 
     return (
         <DndContext

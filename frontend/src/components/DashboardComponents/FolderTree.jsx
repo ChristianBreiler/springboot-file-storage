@@ -2,10 +2,12 @@ import {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import {ChevronRight, Folder, Home} from "lucide-react";
 import api from "../../api/axiosConfig.js";
+import {useTranslation} from "react-i18next";
 
 const FolderNode = ({node}) => {
     const [isOpen, setIsOpen] = useState(false);
     const location = useLocation();
+    const {t} = useTranslation();
     const hasChildren = node.children?.length > 0;
 
     const toggleOpen = (e) => {
@@ -48,7 +50,7 @@ const FolderNode = ({node}) => {
                     >
                         <Home size={16}
                               className="shrink-0 text-slate-400 group-hover:text-slate-200 transition-colors"/>
-                        <span className="truncate">{node.name}</span>
+                        <span className="truncate">{t('home')}</span>
                     </Link>
                 )}
             </div>
@@ -70,6 +72,7 @@ const FolderNode = ({node}) => {
 const FolderTree = ({isSidebarExpanded}) => {
     const [foldertree, setFoldertree] = useState(null);
     const [loading, setLoading] = useState(false);
+    const {t} = useTranslation();
 
     useEffect(() => {
         const fetchTree = async () => {
@@ -94,7 +97,7 @@ const FolderTree = ({isSidebarExpanded}) => {
     return (
         <div className="pt-4 border-t border-slate-900/60 mt-4 animate-fade-in">
             <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">
-                Folders
+                {t('folders')}
             </p>
             <ul className="p-0 m-0">
                 <FolderNode node={foldertree}/>

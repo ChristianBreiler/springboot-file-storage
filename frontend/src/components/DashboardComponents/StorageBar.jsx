@@ -1,10 +1,12 @@
 import api from "../../api/axiosConfig";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const StorageBar = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchStorage = async () => {
@@ -34,7 +36,7 @@ const StorageBar = () => {
 
   if (!data) return (
     <div className="px-2 py-4 text-[10px] text-slate-600 italic">
-      Storage info unavailable
+      {t('storageUnavailable')}
     </div>
   );
 
@@ -60,7 +62,7 @@ const StorageBar = () => {
           to="/storage_details"
           className="text-[10px] font-bold text-blue-400 hover:text-blue-300 transition-colors uppercase tracking-tight"
         >
-          Details
+          {t('details')}
         </Link>
       </div>
 
@@ -72,7 +74,7 @@ const StorageBar = () => {
       </div>
       {percentage > 90 && (
         <p className="mt-2 text-[10px] text-red-400 font-medium leading-tight">
-          Storage almost full!
+          {t('storageAlmostFull')}
         </p>
       )}
     </div>

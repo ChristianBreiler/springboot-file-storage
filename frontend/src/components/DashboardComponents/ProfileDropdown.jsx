@@ -34,13 +34,13 @@ function ProfileDropdown() {
             {data?.firstname} {data?.lastname}
           </p>
           <p className="text-[10px] text-slate-500 mt-1 uppercase font-bold tracking-wider">
-            {data?.role || "User"}
+            {t(`roles.${data?.role || 'USER'}`)}
           </p>
         </div>
         <div className="shrink-0 h-10 w-10">
           <img
             src={`https://ui-avatars.com/api/?name=${data?.firstname}+${data?.lastname}&background=random&size=128`}
-            alt="Profile"
+            alt={t('profile')}
             className="w-full h-full rounded-xl border-2 border-white shadow-xl object-cover bg-gray-200"
           />
         </div>

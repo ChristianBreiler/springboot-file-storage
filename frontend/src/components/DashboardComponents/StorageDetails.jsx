@@ -9,8 +9,8 @@ const StorageDetails = () => {
   const { t } = useTranslation();
 
   useEffect(() => {
-    document.title = `File Storage App - Storage Management`
-  }, []);
+    document.title = `File Storage App - ${t('storageManagement')}`
+  }, [t]);
 
   useEffect(() => {
     const fetchStorage = async () => {
@@ -98,7 +98,7 @@ const StorageDetails = () => {
                 ) : (
                   <tr>
                     <td colSpan="2" className="px-6 py-10 text-center text-slate-400 italic">
-                      No files available to display.
+                      {t('noFilesFound')}
                     </td>
                   </tr>
                 )}

@@ -49,7 +49,7 @@ const RenameFolderModal = ({ isOpen, onClose, currentFolderName, folderUuid }) =
                         <input
                             type="text"
                             autoFocus
-                            placeholder="Folder Name"
+                            placeholder={t('folderName')}
                             className="w-full rounded-2xl border-none bg-slate-800 px-5 py-4 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                             value={newFolderName}
                             onChange={(e) => setNewFolderName(e.target.value)}
@@ -67,7 +67,7 @@ const RenameFolderModal = ({ isOpen, onClose, currentFolderName, folderUuid }) =
                             type="submit"
                             disabled={loading || !newFolderName.trim()}
                             className="rounded-2xl bg-blue-600 px-8 py-3 text-sm font-bold text-white hover:bg-blue-500 active:scale-95 transition-all shadow-lg shadow-blue-600/20 disabled:opacity-50">
-                            {loading ? "Creating..." : t('renameFolder')}
+                            {loading ? t('renaming') : t('renameFolder')}
                         </button>
                     </div>
                 </form>

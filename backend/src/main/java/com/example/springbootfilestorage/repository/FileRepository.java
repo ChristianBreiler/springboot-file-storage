@@ -57,8 +57,7 @@ public interface FileRepository extends JpaRepository<UploadedFile, Long> {
     @Query("SELECT f FROM UploadedFile f WHERE f.owner = ?1 AND f.deleted = false")
     Page<UploadedFile> findFilesPage(User user, Pageable pageable);
 
-    @Query("SELECT f FROM UploadedFile f WHERE f.uuid = ?1")
-    Optional<UploadedFile> findByUuid(UUID uuid);
+    Optional<UploadedFile> findByUuidAndOwner(UUID uuid, User owner);
 
     @Query("SELECT f FROM UploadedFile f WHERE  f.originalFilename LIKE %?1% AND f.folder.uuid = ?2 AND f.deleted = false")
     UploadedFile findByNameAndFolderUuid(String name, UUID folderUuid);
