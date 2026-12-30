@@ -8,6 +8,7 @@ import FileViewPage from "./FileViewPage";
 import LoadingBar from "../loading/LoadingBar";
 import {DndContext, DragOverlay, PointerSensor, useSensor, useSensors, useDroppable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
+import DragHandle from "./DragHandle";
 import BreadcrumbItem from "./BreadcrumbItem.jsx";
 import {getFolderColorClass} from "../../utils/folderColors";
 
@@ -131,7 +132,8 @@ const SubFolder = () => {
                         <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{t('folders')}</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
                             {data.folders.map((folder) => (
-                                <Folder key={folder.uuid} uuid={folder.uuid} name={folder.name} color={folder.color}/>
+                                <Folder key={folder.uuid} uuid={folder.uuid} name={folder.name} color={folder.color}
+                                        draggable/>
                             ))}
                         </div>
                     </>
@@ -152,6 +154,7 @@ const SubFolder = () => {
                                     filetype={file.filetype}
                                     isDeleted={file.isDeleted}
                                     cardLayout={cardLayout}
+                                    draggable
                                     onClick={() =>
                                         setSelectedFile({
                                             uuid: file.uuid,
@@ -179,7 +182,8 @@ const SubFolder = () => {
             <DragOverlay dropAnimation={null}>
                 {draggedItem?.type === "folder" ? (
                     <div
-                        className="flex items-center gap-4 p-4 bg-white border border-blue-500 rounded-2xl shadow-2xl cursor-grabbing">
+                        className="flex items-center gap-4 p-4 pl-10 relative bg-white border border-blue-500 rounded-2xl shadow-2xl cursor-grabbing">
+                        <DragHandle isDragging className="absolute left-2 top-1/2 -translate-y-1/2"/>
                         <FolderIcon size={24} fill="currentColor" fillOpacity={0.2} className={getFolderColorClass(draggedItem.color)}/>
                         <span className="text-sm font-semibold text-slate-700 truncate">{draggedItem.name}</span>
                     </div>

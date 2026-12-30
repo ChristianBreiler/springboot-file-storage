@@ -6,6 +6,7 @@ import RenameFileModal from "../modals/RenameFileModal";
 import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
 import MetadataModal from "../modals/MetaDataModal.jsx";
+import DragHandle from "./DragHandle";
 
 const formatSize = (bytes) => {
     if (!bytes) return "0 Bytes";
@@ -32,6 +33,8 @@ const layoutClasses = (cardLayout) => cardLayout
     ? "flex flex-col items-center justify-center p-6 rounded-2xl text-center"
     : "flex items-center justify-between p-3 rounded-xl mb-2";
 
+const handleClasses = (cardLayout) => cardLayout ? "absolute top-2 left-2" : "mr-2";
+
 const FileInfo = ({originalFilename, size, filetype, cardLayout}) => {
     const iconConfig = useMemo(() => getIconConfig(filetype, cardLayout), [filetype, cardLayout]);
 
@@ -56,12 +59,13 @@ const FileInfo = ({originalFilename, size, filetype, cardLayout}) => {
 };
 
 export const FileDragPreview = ({cardLayout, ...file}) => (
-    <div className={`bg-white border border-blue-500 shadow-2xl cursor-grabbing ${layoutClasses(cardLayout)}`}>
+    <div className={`bg-white border border-blue-500 shadow-2xl cursor-grabbing ${layoutClasses(cardLayout)} ${cardLayout ? "relative" : ""}`}>
+        <DragHandle isDragging className={handleClasses(cardLayout)}/>
         <FileInfo {...file} cardLayout={cardLayout}/>
     </div>
 );
 
-const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, onClick}) => {
+const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, draggable = false, onClick}) => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
@@ -70,7 +74,7 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
     const dropdownRef = useRef(null);
     const {t} = useTranslation();
 
-    const {attributes, listeners, setNodeRef, isDragging} = useDraggable({
+    const {listeners, setNodeRef, setActivatorNodeRef, isDragging} = useDraggable({
         id: uuid,
         data: {originalFilename, size, filetype},
     });
@@ -91,12 +95,14 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, on
         <>
             <div
                 ref={setNodeRef}
-                {...listeners}
-                {...attributes}
-                className={`group bg-white border transition-[border-color,box-shadow,opacity] relative touch-none ${isDragging ? "opacity-40 border-dashed border-blue-300 cursor-grabbing" : "border-slate-100 hover:border-blue-200 hover:shadow-sm cursor-grab"
+                className={`group bg-white border transition-[border-color,box-shadow,opacity] relative cursor-pointer ${isDragging ? "opacity-40 border-dashed border-blue-300" : "border-slate-100 hover:border-blue-200 hover:shadow-sm"
                 } ${layoutClasses(cardLayout)}`}
                 onClick={() => onClick(uuid)}
             >
+                {draggable && (
+                    <DragHandle handleRef={setActivatorNodeRef} listeners={listeners} isDragging={isDragging}
+                                className={handleClasses(cardLayout)}/>
+                )}
                 <FileInfo originalFilename={originalFilename} size={size} filetype={filetype} cardLayout={cardLayout}/>
                 <div className={`${cardLayout ? "absolute top-2 right-2" : "relative"}`} ref={dropdownRef}
                      onClick={(e) => e.stopPropagation()}>

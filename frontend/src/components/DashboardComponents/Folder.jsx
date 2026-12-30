@@ -9,8 +9,9 @@ import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
 import {getFolderColorClass} from "../../utils/folderColors";
 import FolderColorModal from "../modals/FolderColorModal";
+import DragHandle from "./DragHandle";
 
-const Folder = ({uuid, name: folderName, color = null}) => {
+const Folder = ({uuid, name: folderName, color = null, draggable = false}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -24,7 +25,7 @@ const Folder = ({uuid, name: folderName, color = null}) => {
         id: uuid,
     });
 
-    const {listeners, setNodeRef: setDragRef, isDragging} = useDraggable({
+    const {listeners, setNodeRef: setDragRef, setActivatorNodeRef, isDragging} = useDraggable({
         id: uuid,
         data: {type: "folder", name, color: folderColor},
     });
@@ -64,10 +65,9 @@ const Folder = ({uuid, name: folderName, color = null}) => {
             >
                 <Link
                     ref={setDragRef}
-                    {...listeners}
                     draggable={false}
                     to={`/folders/${uuid}`}
-                    className={`touch-none ${isDragging ? "opacity-40 cursor-grabbing" : "cursor-grab"} flex items-center justify-between p-4 bg-white border rounded-2xl
+                    className={`${isDragging ? "opacity-40" : ""} flex items-center justify-between p-4 ${draggable ? "pl-10" : ""} bg-white border rounded-2xl
                      hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-200 active:scale-[0.98] ${isOver ? "border-blue-500" : "border-slate-200"
                     }`}
                 >
@@ -87,6 +87,10 @@ const Folder = ({uuid, name: folderName, color = null}) => {
                     </div>
                     <div className="w-8"/>
                 </Link>
+                {draggable && (
+                    <DragHandle handleRef={setActivatorNodeRef} listeners={listeners} isDragging={isDragging}
+                                className="absolute left-2 top-1/2 -translate-y-1/2"/>
+                )}
                 <div className="absolute right-3 top-1/2 -translate-y-1/2" ref={menuRef}>
                     <button
                         onClick={(e) => {
