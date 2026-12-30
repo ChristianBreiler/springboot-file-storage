@@ -1,5 +1,6 @@
 package com.example.springbootfilestorage.service;
 
+import com.example.springbootfilestorage.dao.FileTextcontent;
 import com.example.springbootfilestorage.dao.Filetype;
 import com.example.springbootfilestorage.dao.Folder;
 import com.example.springbootfilestorage.dao.UploadedFile;
@@ -17,6 +18,7 @@ import com.example.springbootfilestorage.repository.FileRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.security.dao.User;
 import com.example.springbootfilestorage.security.usercontext.UserContext;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 public class FileService {
@@ -42,10 +45,13 @@ public class FileService {
     private final FolderDTOMapper folderDTOMapper;
     private final MetaDataDTOPMapper metaDataDTOPMapper;
     private final DeleteFileService deleteFileService;
+    private final FileTextcontentService fileTextcontentService;
+    private final List<Filetype> fileTypesForExtraction = FileTextcontent.fileTypesForExtraction();
 
     public FileService(FileRepository fileRepository, FolderService folderService, FolderRepository folderRepository,
                        SystemService systemService, UserContext userContext, UploadFileDTOMapper uploadFileDTOMapper,
-                       FolderDTOMapper folderDTOMapper, MetaDataDTOPMapper metaDataDTOPMapper, DeleteFileService deleteFileService) {
+                       FolderDTOMapper folderDTOMapper, MetaDataDTOPMapper metaDataDTOPMapper, DeleteFileService deleteFileService,
+                       FileTextcontentService fileTextcontentService) {
         this.fileRepository = fileRepository;
         this.folderService = folderService;
         this.folderRepository = folderRepository;
@@ -55,6 +61,7 @@ public class FileService {
         this.folderDTOMapper = folderDTOMapper;
         this.metaDataDTOPMapper = metaDataDTOPMapper;
         this.deleteFileService = deleteFileService;
+        this.fileTextcontentService = fileTextcontentService;
     }
 
     public List<UploadedFileDTO> saveFile(CreateFileDTO createFileDTO, UUID folderUuid) {
@@ -105,8 +112,18 @@ public class FileService {
     }
 
     public List<UploadedFileDTO> searchFilesByName(String searchTerm) {
-        return fileRepository.findByName(searchTerm, userContext.getAuthenticatedUser())
+        List<UploadedFile> filesByName =
+                fileRepository.findByName(searchTerm, userContext.getAuthenticatedUser())
                 .stream()
+                .toList();
+        List<UploadedFile> filesByTextContent =
+                fileRepository.findByTextcontent(
+                                searchTerm,
+                                filesByName.stream().map(UploadedFile::getUuid).toList(),
+                                userContext.getAuthenticatedUser())
+                .stream()
+                .toList();
+        return Stream.concat(filesByName.stream(), filesByTextContent.stream())
                 .map(uploadFileDTOMapper)
                 .toList();
     }
@@ -208,9 +225,7 @@ public class FileService {
     }
 
     public void deleteHomeFilesForUser(User user) {
-        fileRepository.findAllFiles(user).forEach(file -> {
-            deleteFileService.delete(file);
-        });
+        fileRepository.findAllFiles(user).forEach(deleteFileService::delete);
     }
 
     public Filetype getFileType(String fileName) {
@@ -254,6 +269,9 @@ public class FileService {
         uploadedFile.setDeleted(false);
 
         uploadedFile.setFolder(folder);
+        if (fileTypesForExtraction.contains(filetype)) {
+            uploadedFile.setFileTextcontent(fileTextcontentService.create(new FileSystemResource(filePath)));
+        }
         fileRepository.save(uploadedFile);
     }
 
@@ -315,7 +333,9 @@ public class FileService {
         uploadedFile.setDeleted(false);
 
         uploadedFile.setFolder(folder);
-
+        if (fileTypesForExtraction.contains(filetype)) {
+            uploadedFile.setFileTextcontent(fileTextcontentService.create(new FileSystemResource(filePath)));
+        }
         return fileRepository.save(uploadedFile);
     }
 

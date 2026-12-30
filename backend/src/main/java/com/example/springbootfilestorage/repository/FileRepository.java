@@ -1,12 +1,12 @@
 package com.example.springbootfilestorage.repository;
 
+import com.example.springbootfilestorage.dao.Filetype;
 import com.example.springbootfilestorage.dao.UploadedFile;
 import com.example.springbootfilestorage.security.dao.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -27,10 +27,27 @@ public interface FileRepository extends JpaRepository<UploadedFile, Long> {
                 AND f.deleted = false
                 AND f.owner = :user
             """)
-    List<UploadedFile> findByName(
-            @Param("name") String name,
-            @Param("user") User user
-    );
+    List<UploadedFile> findByName(String name, User user);
+
+    @Query("""
+                SELECT f
+                FROM UploadedFile f
+                JOIN f.fileTextcontent t
+                WHERE LOWER(t.content) LIKE LOWER(CONCAT('%', :query, '%'))
+                AND f.uuid NOT IN :excludedUuids
+                AND f.deleted = false
+                AND f.owner = :user
+            """)
+    List<UploadedFile> findByTextcontent(String query, List<UUID> excludedUuids, User user);
+
+    @Query("""
+                SELECT f
+                FROM UploadedFile f
+                WHERE f.filetype IN :filetypes
+                AND f.fileTextcontent IS NULL
+                AND f.storagePath IS NOT NULL
+            """)
+    List<UploadedFile> findAllWithoutTextcontent(List<Filetype> filetypes);
 
     @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END FROM UploadedFile f WHERE f.storagePath = ?1 AND f.deleted = false")
     boolean physicalFileExists(String path);

@@ -42,6 +42,10 @@ public class UploadedFile extends BaseDAO {
     @Column(name = "deleted_at")
     private LocalDate deletedAt;
 
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @JoinColumn(name = "textcontent_id")
+    private FileTextcontent fileTextcontent;
+
     public String probeContentType() {
         return switch (this.filetype) {
             case PDF -> "application/pdf";

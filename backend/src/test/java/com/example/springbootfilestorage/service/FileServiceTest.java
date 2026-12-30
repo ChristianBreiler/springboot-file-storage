@@ -14,6 +14,7 @@ import com.example.springbootfilestorage.dto.mappers.UploadFileDTOMapper;
 import com.example.springbootfilestorage.dto.metadata.MetaDataDTO;
 import com.example.springbootfilestorage.exception_handling.exceptions.ResourceNotFoundException;
 import com.example.springbootfilestorage.repository.FileRepository;
+import com.example.springbootfilestorage.repository.FileTextcontentRepository;
 import com.example.springbootfilestorage.repository.FolderRepository;
 import com.example.springbootfilestorage.scripts.system.StoragePathBean;
 import com.example.springbootfilestorage.security.dao.User;
@@ -56,6 +57,8 @@ class FileServiceTest {
     private FolderRepository folderRepository;
     @Mock
     private UserContext userContext;
+    @Mock
+    private FileTextcontentRepository fileTextcontentRepository;
 
     @TempDir
     Path tempDir;
@@ -72,7 +75,8 @@ class FileServiceTest {
         MetaDataDTOPMapper metaDataDTOPMapper = new MetaDataDTOPMapper();
 
         fileService = new FileService(fileRepository, folderService, folderRepository, systemService, userContext,
-                uploadFileDTOMapper, folderDTOMapper, metaDataDTOPMapper, new DeleteFileService(fileRepository));
+                uploadFileDTOMapper, folderDTOMapper, metaDataDTOPMapper, new DeleteFileService(fileRepository),
+                new FileTextcontentService(fileTextcontentRepository));
 
         user = new User();
         user.setUuid(UUID.randomUUID());
@@ -102,6 +106,43 @@ class FileServiceTest {
         Path storedPath = Path.of(captor.getValue().getStoragePath());
         assertThat(Files.exists(storedPath)).isTrue();
         assertThat(storedPath.getParent()).isEqualTo(tempDir.resolve(user.getUuid().toString()));
+    }
+
+    @Test
+    void saveFile_extractsAndLinksTextcontent() {
+        MockMultipartFile multipartFile = new MockMultipartFile("file", "test.pdf", "application/pdf",
+                "hello".getBytes());
+        when(fileRepository.save(any(UploadedFile.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        fileService.saveFile(new CreateFileDTO(List.of(multipartFile), null), null);
+
+        ArgumentCaptor<UploadedFile> captor = ArgumentCaptor.forClass(UploadedFile.class);
+        verify(fileRepository).save(captor.capture());
+        assertThat(captor.getValue().getFileTextcontent().getContent()).contains("hello");
+        verify(fileTextcontentRepository).save(captor.getValue().getFileTextcontent());
+    }
+
+    @Test
+    void saveFile_unreadableContent_stillSavesFileWithoutTextcontent() {
+        MockMultipartFile multipartFile = new MockMultipartFile("file", "broken.pdf", "application/pdf",
+                "%PDF-1.4 broken".getBytes());
+        when(fileRepository.save(any(UploadedFile.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        fileService.saveFile(new CreateFileDTO(List.of(multipartFile), null), null);
+
+        ArgumentCaptor<UploadedFile> captor = ArgumentCaptor.forClass(UploadedFile.class);
+        verify(fileRepository).save(captor.capture());
+        assertThat(captor.getValue().getFileTextcontent()).isNull();
+        verifyNoInteractions(fileTextcontentRepository);
+    }
+
+    @Test
+    void saveFileFromBytes_extractsAndLinksTextcontent() {
+        fileService.saveFileFromBytes("test.pdf", "hello".getBytes(), null);
+
+        ArgumentCaptor<UploadedFile> captor = ArgumentCaptor.forClass(UploadedFile.class);
+        verify(fileRepository).save(captor.capture());
+        assertThat(captor.getValue().getFileTextcontent().getContent()).contains("hello");
     }
 
     @Test
