@@ -17,7 +17,7 @@ const SearchResults = () => {
     const { t } = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - ${t('searchResults')}: ${searchTerm}` 
+        document.title = `${t('searchResults')}: ${searchTerm} - File Storage App` 
     }, [searchTerm, t]);
 
     useEffect(() => {

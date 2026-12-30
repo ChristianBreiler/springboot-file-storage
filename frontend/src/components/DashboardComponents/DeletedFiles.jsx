@@ -28,7 +28,7 @@ const DeletedFiles = () => {
   }, []);
 
   useEffect(() => {
-    document.title = `File Storage App - ${t('deletedFiles')}`
+    document.title = `${t('deletedFiles')} - File Storage App`
   }, [t]);
 
 

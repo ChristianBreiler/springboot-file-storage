@@ -28,8 +28,8 @@ const SubFolder = () => {
     );
 
     useEffect(() => {
-        if (data?.name) document.title = `File Storage App - ${data.name}`;
-        else document.title = `File Storage App - ${t('home')}`
+        if (data?.name) document.title = `${data.name} - File Storage App`;
+        else document.title = `${t('home')} - File Storage App`
     }, [data?.name, t]);
 
     useEffect(() => {

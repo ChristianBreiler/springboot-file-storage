@@ -15,7 +15,7 @@ const Settings = () => {
     const {t} = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - ${t('settings')}`
+        document.title = `${t('settings')} - File Storage App`
     }, [t]);
 
     useEffect(() => {

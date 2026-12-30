@@ -27,7 +27,7 @@ const Profile = () => {
   }, []);
 
   useEffect(() => {
-    document.title = `File Storage App - ${t('profile')}`
+    document.title = `${t('profile')} - File Storage App`
   }, [t]);
 
   useEffect(() => {

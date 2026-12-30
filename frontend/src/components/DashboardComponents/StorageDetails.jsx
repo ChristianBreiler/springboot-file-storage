@@ -9,7 +9,7 @@ const StorageDetails = () => {
   const { t } = useTranslation();
 
   useEffect(() => {
-    document.title = `File Storage App - ${t('storageManagement')}`
+    document.title = `${t('storageManagement')} - File Storage App`
   }, [t]);
 
   useEffect(() => {

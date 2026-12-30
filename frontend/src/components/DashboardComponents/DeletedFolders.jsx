@@ -10,7 +10,7 @@ const DeletedFolders = () => {
     const {t} = useTranslation();
 
     useEffect(() => {
-        document.title = `File Storage App - ${t('deletedFolders')}`;
+        document.title = `${t('deletedFolders')} - File Storage App`;
     }, [t]);
 
     useEffect(() => {

@@ -89,7 +89,7 @@ const AllFiles = () => {
   }, [page, setSearchParams]);
 
   useEffect(() => {
-    document.title = `File Storage App - ${t('allFiles')}`
+    document.title = `${t('allFiles')} - File Storage App`
   }, [t]);
 
   if (loading) return <LoadingBar />
