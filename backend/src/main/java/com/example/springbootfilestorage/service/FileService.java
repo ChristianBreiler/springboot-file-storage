@@ -46,7 +46,7 @@ public class FileService {
     private final MetaDataDTOPMapper metaDataDTOPMapper;
     private final DeleteFileService deleteFileService;
     private final FileTextcontentService fileTextcontentService;
-    private final List<Filetype> fileTypesForExtraction = FileTextcontent.fileTypesForExtraction();
+    private final List<Filetype> fileTypesForExtraction = Filetype.fileTypesForExtraction();
 
     public FileService(FileRepository fileRepository, FolderService folderService, FolderRepository folderRepository,
                        SystemService systemService, UserContext userContext, UploadFileDTOMapper uploadFileDTOMapper,

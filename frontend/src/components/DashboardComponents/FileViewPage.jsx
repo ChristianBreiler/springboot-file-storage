@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 const FileViewPage = ({ uuid, filename, onClose }) => {
     const [blobUrl, setBlobUrl] = useState(null);
+    const [isImage, setIsImage] = useState(false);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
     const iframeRef = useRef(null);
@@ -20,6 +21,7 @@ const FileViewPage = ({ uuid, filename, onClose }) => {
             .then(res => {
                 url = URL.createObjectURL(res.data);
                 setBlobUrl(url);
+                setIsImage(res.data.type.startsWith("image/"));
                 setLoading(false);
             })
             .catch(err => {
@@ -90,11 +92,15 @@ const FileViewPage = ({ uuid, filename, onClose }) => {
                         </button>
                     </div>
                 </div>
-                <div className="flex-1 bg-slate-100/50 relative">
+                <div className="flex-1 min-h-0 bg-slate-100/50 relative">
                     {loading ? (
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                             <LoadingBar />
                             <span className="text-sm font-medium text-slate-500 animate-pulse">{t('preparingDocument')}</span>
+                        </div>
+                    ) : isImage ? (
+                        <div className="w-full h-full flex items-center justify-center p-4">
+                            <img src={blobUrl} alt={filename} className="max-w-full max-h-full object-contain"/>
                         </div>
                     ) : (
                         <iframe

@@ -1,5 +1,5 @@
-import {FileText, FileImage, File as FileIcon, MoreVertical, Trash2, Undo2, Pencil, Info} from "lucide-react";
-import {useState, useMemo, useRef, useEffect} from "react";
+import {File as FileIcon, FileImage, FileText, Info, MoreVertical, Pencil, Trash2, Undo2} from "lucide-react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import DeleteFileModal from "../modals/DeleteFileModal";
 import RestoreFileModal from "../modals/RestoreFileModal";
 import RenameFileModal from "../modals/RenameFileModal";
@@ -7,17 +7,10 @@ import {useDraggable} from "@dnd-kit/core";
 import {useTranslation} from "react-i18next";
 import MetadataModal from "../modals/MetaDataModal.jsx";
 import DragHandle from "./DragHandle";
-
-const formatSize = (bytes) => {
-    if (!bytes) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-};
+import useImageThumbnail from "../../utils/useImageThumbnail";
 
 const getIconConfig = (filetype, cardLayout) => {
-    const iconSize = cardLayout ? 32 : 20;
+    const iconSize = cardLayout ? 56 : 28;
     switch (filetype) {
         case "PDF":
             return {icon: <FileText size={iconSize}/>, color: "text-red-500", bg: "bg-red-50"};
@@ -30,19 +23,23 @@ const getIconConfig = (filetype, cardLayout) => {
 };
 
 const layoutClasses = (cardLayout) => cardLayout
-    ? "flex flex-col items-center justify-center p-6 rounded-2xl text-center"
+    ? "flex flex-col items-center justify-center p-4 rounded-2xl text-center"
     : "flex items-center justify-between p-3 rounded-xl mb-2";
 
 const handleClasses = (cardLayout) => cardLayout ? "absolute top-2 left-2" : "mr-2";
 
-const FileInfo = ({originalFilename, size, filetype, cardLayout}) => {
+const previewClasses = (cardLayout) => cardLayout ? "h-32 w-full mt-7" : "h-14 w-14";
+
+const FileInfo = ({originalFilename, size, filetype, cardLayout, thumbnailUrl}) => {
     const iconConfig = useMemo(() => getIconConfig(filetype, cardLayout), [filetype, cardLayout]);
 
     return (
-        <div className={`flex items-center min-w-0 ${cardLayout ? "flex-col gap-3" : "gap-4 flex-1"}`}>
+        <div className={`flex items-center min-w-0 ${cardLayout ? "flex-col gap-3 w-full" : "gap-4 flex-1"}`}>
             <div
-                className={`${cardLayout ? "h-16 w-16" : "h-10 w-10"} flex shrink-0 items-center justify-center rounded-lg overflow-hidden ${iconConfig.bg} ${iconConfig.color}`}>
-                {iconConfig.icon}
+                className={`${previewClasses(cardLayout)} flex shrink-0 items-center justify-center rounded-lg overflow-hidden ${iconConfig.bg} ${iconConfig.color}`}>
+                {thumbnailUrl
+                    ? <img src={thumbnailUrl} alt="" draggable={false} className="h-full w-full object-cover"/>
+                    : iconConfig.icon}
             </div>
             <div className={`flex flex-col min-w-0 ${cardLayout ? "items-center" : ""}`}>
         <span className={`text-sm font-semibold text-slate-700 truncate ${cardLayout ? "max-w-[140px]" : ""}`}>
@@ -50,8 +47,6 @@ const FileInfo = ({originalFilename, size, filetype, cardLayout}) => {
         </span>
                 <div className="flex items-center gap-2 text-[11px] text-slate-400">
                     <span className="uppercase font-bold">{filetype}</span>
-                    <span>•</span>
-                    <span>{formatSize(size)}</span>
                 </div>
             </div>
         </div>
@@ -74,9 +69,11 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, dr
     const dropdownRef = useRef(null);
     const {t} = useTranslation();
 
+    const thumbnailUrl = useImageThumbnail(uuid, filetype);
+
     const {listeners, setNodeRef, setActivatorNodeRef, isDragging} = useDraggable({
         id: uuid,
-        data: {originalFilename, size, filetype},
+        data: {originalFilename, size, filetype, thumbnailUrl},
     });
 
     useEffect(() => {
@@ -103,7 +100,8 @@ const File = ({uuid, originalFilename, size, filetype, isDeleted, cardLayout, dr
                     <DragHandle handleRef={setActivatorNodeRef} listeners={listeners} isDragging={isDragging}
                                 className={handleClasses(cardLayout)}/>
                 )}
-                <FileInfo originalFilename={originalFilename} size={size} filetype={filetype} cardLayout={cardLayout}/>
+                <FileInfo originalFilename={originalFilename} size={size} filetype={filetype} cardLayout={cardLayout}
+                          thumbnailUrl={thumbnailUrl}/>
                 <div className={`${cardLayout ? "absolute top-2 right-2" : "relative"}`} ref={dropdownRef}
                      onClick={(e) => e.stopPropagation()}>
                     <button

@@ -1,5 +1,6 @@
 package com.example.springbootfilestorage.controller;
 
+import com.example.springbootfilestorage.dao.Filetype;
 import com.example.springbootfilestorage.dao.UploadedFile;
 import com.example.springbootfilestorage.dto.file.CreateFileDTO;
 import com.example.springbootfilestorage.dto.file.RenameFileDTO;
@@ -80,7 +81,8 @@ public class FileController {
     @GetMapping("/show_image/{uuid}")
     public ResponseEntity<Resource> showFileImage(@PathVariable UUID uuid) {
         UploadedFile file = fileService.findByUuid(uuid);
-        if (file == null) return ResponseEntity.notFound().build();
+        if (file == null || !Filetype.fileTypesForImagePreview().contains(file.getFiletype()))
+            return ResponseEntity.notFound().build();
         try {
             Path path = Paths.get(file.getStoragePath());
             UrlResource resource = new UrlResource(path.toUri());

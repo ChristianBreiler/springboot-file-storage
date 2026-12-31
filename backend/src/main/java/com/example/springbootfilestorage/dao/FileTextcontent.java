@@ -21,9 +21,4 @@ public class FileTextcontent extends BaseDAO {
 
     @Column(name = "content", columnDefinition = "LONGTEXT")
     private String content;
-
-    public static List<Filetype> fileTypesForExtraction() {
-        // List of file types for which textual content extraction is supported.
-        return List.of(Filetype.PDF);
-    }
 }

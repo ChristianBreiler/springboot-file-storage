@@ -21,7 +21,7 @@ public class ExtractFileTextcontentJob {
 
     private final FileTextcontentService fileTextcontentService;
     private final FileRepository fileRepository;
-    private final List<Filetype> fileTypesForExtraction = FileTextcontent.fileTypesForExtraction();
+    private final List<Filetype> fileTypesForExtraction = Filetype.fileTypesForExtraction();
 
     public ExtractFileTextcontentJob(FileTextcontentService fileTextcontentService, FileRepository fileRepository) {
         this.fileTextcontentService = fileTextcontentService;
